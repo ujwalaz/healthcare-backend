@@ -1229,7 +1229,7 @@
           "patientDob": {
             "type": "string",
             "format": "date",
-            "description": "Optional guest patient date of birth."
+            "description": "Required for an offline appointment when the patient does not already have a date of birth. If a date of birth is already saved, any value provided for an offline booking must match it. Optional for online guest booking."
           },
           "doctorId": {
             "type": "integer",
@@ -1278,6 +1278,12 @@
         "type": "object",
         "description": "Detailed appointment response.",
         "properties": {
+          "patientAge": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "description": "Patient age in completed years on the offline appointment date. Null for online appointments or when date of birth is unavailable."
+          },
           "id": {
             "type": "integer",
             "format": "int64",
@@ -1368,6 +1374,12 @@
         "type": "object",
         "description": "Compact appointment summary for list screens.",
         "properties": {
+          "patientAge": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "description": "Patient age in completed years on the offline appointment date. Null for online appointments or when date of birth is unavailable."
+          },
           "id": {
             "type": "integer",
             "format": "int64",
