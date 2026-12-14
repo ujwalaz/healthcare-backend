@@ -11,6 +11,7 @@ import com.healthcare.repository.PatientRepository;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PastOrPresent;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -28,19 +29,28 @@ public class PatientRelationshipService {
     private final PatientRelationshipRepository relationships;
 
     public enum Gender { MALE, FEMALE, OTHER }
-    public enum RelationshipType { CHILD, PARENT, SPOUSE, SIBLING, OTHER }
+    public enum RelationshipType { CHILD, PARENT, SPOUSE, SIBLING, GUARDIAN }
+
+    private static final String CONTACT_MOBILE_PATTERN = "^(?:(?:[+]91)?[0-9]{10})?$";
 
     public record MemberRequest(@NotBlank @Size(max = 255) String name,
                                 @NotNull @PastOrPresent LocalDate dob,
                                 @NotNull Gender gender, @NotNull RelationshipType relationshipType,
-                                boolean authorizedToManage) {}
+                                boolean authorizedToManage,
+                                @Pattern(regexp = CONTACT_MOBILE_PATTERN) String mobileNumber) {}
 
     public record MemberUpdate(@Size(min = 1, max = 255) String name,
                                @PastOrPresent LocalDate dob, Gender gender,
-                               RelationshipType relationshipType) {}
+                               RelationshipType relationshipType,
+                               @Pattern(regexp = "^(?:(?:AB|A|B|O)[+-])?$",
+                                       message = "Blood group must be A+, A-, B+, B-, AB+, AB-, O+, or O-")
+                               String bloodGroup,
+                               String permanentIllness,
+                               @Pattern(regexp = CONTACT_MOBILE_PATTERN) String mobileNumber) {}
 
     public record MemberResponse(Long memberId, String name, LocalDate dob,
-                                 Gender gender, RelationshipType relationshipType) {}
+                                 Gender gender, String relationshipType,
+                                 String bloodGroup, String permanentIllness, String mobileNumber) {}
 
     @Transactional(readOnly = true)
     public List<MemberResponse> list(Long ownerId) {
@@ -62,6 +72,7 @@ public class PatientRelationshipService {
         link.setOwnerPatientId(ownerId);
         link.setMember(member);
         link.setRelationshipType(request.relationshipType().name());
+        link.setContactMobileNumber(normalizeContactMobile(request.mobileNumber()));
         link.setCreatedAt(LocalDateTime.now());
         return toResponse(relationships.save(link));
     }
@@ -80,6 +91,16 @@ public class PatientRelationshipService {
         if (request.dob() != null) member.setDob(Date.valueOf(request.dob()));
         if (request.gender() != null) member.setGender(request.gender().name());
         if (request.relationshipType() != null) link.setRelationshipType(request.relationshipType().name());
+        if (request.mobileNumber() != null) {
+            link.setContactMobileNumber(normalizeContactMobile(request.mobileNumber()));
+        }
+        if (request.bloodGroup() != null) {
+            member.setBloodGroup(request.bloodGroup().isEmpty() ? null : request.bloodGroup());
+        }
+        if (request.permanentIllness() != null) {
+            String illness = request.permanentIllness().strip();
+            member.setPermanentIllness(illness.isEmpty() ? null : illness);
+        }
         link.setUpdatedAt(LocalDateTime.now());
         return toResponse(link);
     }
@@ -115,6 +136,11 @@ public class PatientRelationshipService {
     private MemberResponse toResponse(PatientRelationship link) {
         Patient member = link.getMember();
         return new MemberResponse(member.getId(), member.getName(), member.getDob().toLocalDate(),
-                Gender.valueOf(member.getGender()), RelationshipType.valueOf(link.getRelationshipType()));
+                Gender.valueOf(member.getGender()), link.getRelationshipType(),
+                member.getBloodGroup(), member.getPermanentIllness(), link.getContactMobileNumber());
+    }
+
+    private String normalizeContactMobile(String mobileNumber) {
+        return mobileNumber == null || mobileNumber.isEmpty() ? null : OtpService.normalizeMobile(mobileNumber);
     }
 }

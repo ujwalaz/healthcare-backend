@@ -1,1847 +1,2486 @@
 {
+  "openapi": "3.0.3",
   "info": {
-    "_postman_id": "1b03aefa-7538-45b3-9edf-0241b9b52fa4",
-    "name": "Healthcare Backend API",
-    "description": "Generated from src/main/resources/openapi/healthcare-api.json",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "30036291"
+    "title": "Healthcare OPD Platform API",
+    "version": "1.0.0"
   },
-  "item": [
-    {
-      "name": "Auth",
-      "item": [
-        {
-          "name": "Send registration OTP",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"mobileNumber\": \"{{otpMobileNumber}}\",\n  \"purpose\": \"REGISTRATION\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{baseUrl}}/api/auth/otp/send"
-          },
-          "response": []
+  "paths": {
+    "/api/auth/patient/register": {
+      "post": {
+        "tags": ["Auth"],
+        "operationId": "registerPatient",
+        "summary": "Register a new patient",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PatientRegisterRequest" }
+            }
+          }
         },
-        {
-          "name": "Verify registration OTP",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"mobileNumber\": \"{{otpMobileNumber}}\",\n  \"purpose\": \"REGISTRATION\",\n  \"otp\": \"{{otpCode}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{baseUrl}}/api/auth/otp/verify"
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "if (pm.response.code === 200) {",
-                  "    const token = pm.response.json().data?.verificationToken;",
-                  "    if (token) pm.collectionVariables.set(\"verificationToken\", token);",
-                  "}"
-                ]
+        "responses": {
+          "201": {
+            "description": "Patient registered",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuthResponse" }
               }
             }
-          ]
-        },
-        {
-          "name": "Send password reset OTP",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"mobileNumber\": \"{{otpMobileNumber}}\",\n  \"purpose\": \"PASSWORD_RESET\",\n  \"role\": \"{{otpRole}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{baseUrl}}/api/auth/otp/send"
-          },
-          "response": []
-        },
-        {
-          "name": "Verify password reset OTP",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"mobileNumber\": \"{{otpMobileNumber}}\",\n  \"purpose\": \"PASSWORD_RESET\",\n  \"role\": \"{{otpRole}}\",\n  \"otp\": \"{{otpCode}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": "{{baseUrl}}/api/auth/otp/verify"
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "if (pm.response.code === 200) {",
-                  "    const token = pm.response.json().data?.resetToken;",
-                  "    if (token) pm.collectionVariables.set(\"resetToken\", token);",
-                  "}"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Register a new patient",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-            "raw": "{\n  \"name\": \"Ujjwala Zope\",\n  \"gender\": \"FEMALE\",\n  \"dob\": \"1995-01-01\",\n  \"mobileNumber\": \"{{otpMobileNumber}}\",\n  \"email\": \"ujjwala@example.com\",\n  \"password\": \"Secret@123\",\n  \"verificationToken\": \"{{verificationToken}}\",\n  \"securityQuestionId\": 1,\n  \"securityAnswer\": \"St. Mary's School\",\n  \"address\": \"12 MG Road, Bangalore\",\n  \"emergencyContactNumber\": \"9876500000\",\n  \"bloodGroup\": \"B-\",\n  \"permanentIllness\": \"High BP\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/auth/patient/register",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "patient",
-                "register"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Log in as a patient",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "// Parse the response body\r",
-                  "let response = pm.response.json();\r",
-                  "\r",
-                  "// Check if access_token exists in the response\r",
-                  "if (response.data.token) {\r",
-                  "    // Set access_token as an environment variable\r",
-                  "    pm.environment.set(\"jwt\", response.data.token);\r",
-                  "    console.log(\"Access token set in environment variables.\");\r",
-                  "} else {\r",
-                  "    console.warn(\"access_token not found in response.\");\r",
-                  "}"
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"mobileNumber\": \"8551002227\",\n  \"password\": \"Test@123\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/auth/login?role=patient",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "login"
-              ],
-              "query": [
-                {
-                  "key": "role",
-                  "value": "patient"
-                }
-              ]
-            },
-            "description": "The 'role' query parameter selects which login is performed (PATIENT, DOCTOR, or ADMIN). All three roles authenticate with the same mobileNumber + password payload shape."
-          },
-          "response": []
-        },
-        {
-          "name": "Log in as a  doctor",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "// Parse the response body\r",
-                  "let response = pm.response.json();\r",
-                  "\r",
-                  "// Check if access_token exists in the response\r",
-                  "if (response.data.token) {\r",
-                  "    // Set access_token as an environment variable\r",
-                  "    pm.environment.set(\"jwt\", response.data.token);\r",
-                  "    console.log(\"Access token set in environment variables.\");\r",
-                  "} else {\r",
-                  "    console.warn(\"access_token not found in response.\");\r",
-                  "}"
-                ],
-                "type": "text/javascript",
-                "packages": {},
-                "requests": {}
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"mobileNumber\": \"9901001001\",\n  \"password\": \"doctor@123\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/auth/login?role=doctor",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "login"
-              ],
-              "query": [
-                {
-                  "key": "role",
-                  "value": "doctor"
-                }
-              ]
-            },
-            "description": "The 'role' query parameter selects which login is performed (PATIENT, DOCTOR, or ADMIN). All three roles authenticate with the same mobileNumber + password payload shape."
-          },
-          "response": []
-        },
-        {
-          "name": "Log out the current user by invalidating the JWT",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiJlZmRkMTVlZi03MjQyLTRlMjQtOThlMC00M2ZjZjY0Njc1YWQiLCJzdWIiOiIxNiIsInJvbGUiOiJQQVRJRU5UIiwiaWF0IjoxNzg5ODkyMDMxLCJleHAiOjE3ODk5Nzg0MzF9.iGLBXMACEyWEPNMUDjYfDGyf_dqAuV_79lXu3cSzbx8",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/auth/logout",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "logout"
-              ]
-            }
-          },
-          "response": []
+          }
         }
-      ]
+      }
     },
-    {
-      "name": "Appointments",
-      "item": [
-        {
-          "name": "Get available slots for a doctor on a given date",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJqdGkiOiJmMTBmOTgwMi04ZGZiLTQxZjUtOTA4Zi05MzZkYTBjMWJkYTkiLCJzdWIiOiIxNiIsInJvbGUiOiJQQVRJRU5UIiwiaWF0IjoxNzg5OTIyNzIzLCJleHAiOjE3OTAwMDkxMjN9.VW6RqedB81Nfha_cme-ledTrmPk1gsgLB1p1OmA0kmA",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/appointments/slots?doctorId=3&date=2026-09-20",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "appointments",
-                "slots"
-              ],
-              "query": [
-                {
-                  "key": "doctorId",
-                  "value": "3"
-                },
-                {
-                  "key": "date",
-                  "value": "2026-09-20"
-                }
-              ]
-            }
-          },
-          "response": []
+    "/api/auth/otp/send": {
+      "post": {
+        "tags": ["Auth"],
+        "operationId": "sendOtp",
+        "summary": "Send an OTP for registration or password reset",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OtpSendRequest" } } }
         },
-        {
-          "name": "Get total available appointment slots for today across all hospitals and doctors",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "X-Internal-Token",
-                "value": "{{internalToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/appointments/slots/today-summary",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "appointments",
-                "slots",
-                "today-summary"
-              ]
-            },
-            "description": "Aggregates today's remaining (unbooked) schedule slots for every active doctor in every hospital, with a per-hospital breakdown."
+        "responses": {
+          "200": {
+            "description": "OTP request accepted",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OtpSendResponse" } } }
           },
-          "response": []
-        },
-        {
-          "name": "Book an appointment",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"patientId\": 2,\n  \"doctorId\": 1,\n  \"hospitalId\": 1,\n  \"appointmentDate\": \"2026-09-21\",\n  \"startTime\": \"10:30:00\",\n  \"isOffline\": false,\n  \"notes\": \"Follow-up visit for migraine symptoms\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/appointments",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "appointments"
-              ]
-            },
-            "description": "PATIENT books for self. ADMIN books on behalf of a patient at their hospital. DOCTOR can book on behalf of a patient only with the doctor as the treating doctor at the doctor's hospital."
-          },
-          "response": []
-        },
-        {
-          "name": "Book appointment for an unregistered guest patient",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"patientName\": \"Guest Patient\",\n  \"patientMobileNumber\": \"8551002220\",\n  \"patientGender\": \"OTHER\",\n  \"patientDob\": \"1995-01-01\",\n  \"doctorId\": 1,\n  \"hospitalId\": 1,\n  \"appointmentDate\": \"2026-09-21\",\n  \"startTime\": \"10:30:00\",\n  \"isOffline\": false,\n  \"notes\": \"First visit\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/appointments",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "appointments"
-              ]
-            },
-            "description": "ADMIN or DOCTOR only. Omit patientId and provide patientName plus patientMobileNumber to create a guest patient. OTP is intentionally not part of this flow. Later patient registration with the same mobile claims this patient history."
-          },
-          "response": []
-        },
-        {
-          "name": "List appointments for the current user",
-          "request": {
-            "auth": {
-              "type": "noauth"
-            },
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{jwt}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/appointments",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "appointments"
-              ],
-              "query": [
-                {
-                  "key": "status",
-                  "value": "",
-                  "disabled": true
-                },
-                {
-                  "key": "date",
-                  "value": "",
-                  "disabled": true
-                },
-                {
-                  "key": "page",
-                  "value": "0",
-                  "disabled": true
-                },
-                {
-                  "key": "size",
-                  "value": "20",
-                  "disabled": true
-                }
-              ]
-            },
-            "description": "PATIENT sees own appointments. DOCTOR sees own appointments. ADMIN sees appointments for their hospital."
-          },
-          "response": []
-        },
-        {
-          "name": "Get an appointment by id",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/appointments/{{id}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "appointments",
-                "{{id}}"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Update the status of an appointment",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"status\": \"CANCELLED\",\n  \"notes\": \"Patient requested cancellation\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/appointments/{{id}}/status",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "appointments",
-                "{{id}}",
-                "status"
-              ]
-            },
-            "description": "ADMIN and PATIENT (own appointments) can update status, e.g. cancel or complete."
-          },
-          "response": []
+          "429": { "description": "Rate limit or resend cooldown reached" },
+          "503": { "description": "SMS verification is temporarily unavailable" }
         }
-      ]
+      }
     },
-    {
-      "name": "Hospitals",
-      "item": [
-        {
-          "name": "List all hospitals",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/hospitals",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "hospitals"
-              ],
-              "query": [
-                {
-                  "key": "page",
-                  "value": "0",
-                  "disabled": true
-                },
-                {
-                  "key": "size",
-                  "value": "20",
-                  "disabled": true
-                }
-              ]
-            }
-          },
-          "response": []
+    "/api/auth/otp/verify": {
+      "post": {
+        "tags": ["Auth"],
+        "operationId": "verifyOtp",
+        "summary": "Verify an OTP using its mobile number and purpose",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OtpVerifyRequest" } } }
         },
-        {
-          "name": "Get hospital details by id",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/hospitals/{{id}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "hospitals",
-                "{{id}}"
-              ]
-            }
+        "responses": {
+          "200": {
+            "description": "Registration verificationToken or password reset resetToken issued",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OtpVerifyResponse" } } }
           },
-          "response": []
+          "400": { "description": "Invalid or expired OTP" },
+          "429": { "description": "Rate limit reached" },
+          "503": { "description": "SMS verification is temporarily unavailable" }
         }
-      ]
+      }
     },
-    {
-      "name": "Patients",
-      "item": [
-        {
-          "name": "Get the current patient's own profile",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/patients/profile",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "patients",
-                "profile"
-              ]
-            },
-            "description": "PATIENT only."
-          },
-          "response": []
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Auth"],
+        "operationId": "login",
+        "summary": "Log in as a patient, doctor, or admin using mobile number and password",
+        "description": "The 'role' query parameter selects which login is performed (PATIENT, DOCTOR, or ADMIN). All three roles authenticate with the same mobileNumber + password payload shape.",
+        "parameters": [
+          {
+            "name": "role",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "enum": ["PATIENT", "DOCTOR", "ADMIN"] },
+            "description": "Role to authenticate as."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LoginRequest" }
+            }
+          }
         },
-        {
-          "name": "Update the current patient's own profile",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
+        "responses": {
+          "200": {
+            "description": "Authenticated",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuthResponse" }
               }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n // \"name\": \"Asha P. Patil\",\n  //\"dob\": \"1991-08-15\",\n  //\"email\": \"asha.new@example.com\",\n  \"address\": \"12 MG Road, Pune, MH\",\n  \"emergencyContactNumber\": \"9876500000\"\n//  \"bloodGroup\": \"O+\",\n//  \"permanentIllness\": \"Type 2 Diabetes\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/patients/profile",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "patients",
-                "profile"
-              ]
-            },
-            "description": "PATIENT only."
-          },
-          "response": []
-        },
-        {
-          "name": "Delete my patient account (soft delete)",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/patients/profile",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "patients",
-                "profile"
-              ]
-            },
-            "description": "PATIENT only. Disables the account and invalidates authentication while preserving appointments, medical records, and audit history. Returns 204 No Content."
-          },
-          "response": []
-        },
-        {
-          "name": "Get a patient by id",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/patients/{{id}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "patients",
-                "{{id}}"
-              ]
-            },
-            "description": "ADMIN or DOCTOR only."
-          },
-          "response": []
-        },
-        {
-          "name": "Search patients",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/patients/search?query=Ujjwala",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "patients",
-                "search"
-              ],
-              "query": [
-                {
-                  "key": "query",
-                  "value": "Ujjwala"
-                },
-                {
-                  "key": "page",
-                  "value": "0",
-                  "disabled": true
-                },
-                {
-                  "key": "size",
-                  "value": "20",
-                  "disabled": true
-                }
-              ]
-            },
-            "description": "ADMIN only."
-          },
-          "response": []
+            }
+          }
         }
-      ]
+      }
     },
-    {
-      "name": "PMR",
-      "item": [
-        {
-          "name": "Get a patient's PMR summary",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/pmr/patient/{{patientId}}?hospitalId=1",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "pmr",
-                "patient",
-                "{{patientId}}"
-              ],
-              "query": [
-                {
-                  "key": "hospitalId",
-                  "value": "1"
-                }
-              ]
-            },
-            "description": "PATIENT (own only). DOCTOR access requires an active appointment window with the patient. ADMIN has no PMR access."
-          },
-          "response": []
-        },
-        {
-          "name": "List PMR entries for a patient",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/pmr/patient/{{patientId}}/entries",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "pmr",
-                "patient",
-                "{{patientId}}",
-                "entries"
-              ],
-              "query": [
-                {
-                  "key": "hospitalId",
-                  "value": "",
-                  "disabled": true
-                },
-                {
-                  "key": "page",
-                  "value": "0",
-                  "disabled": true
-                },
-                {
-                  "key": "size",
-                  "value": "20",
-                  "disabled": true
-                }
-              ]
-            },
-            "description": "PATIENT (own only). DOCTOR access requires an active appointment window with the patient. ADMIN has no PMR access."
-          },
-          "response": []
-        },
-        {
-          "name": "Add a PMR entry for a patient",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"appointmentId\": 501,\n  \"entryDate\": \"2026-07-01\",\n  \"diagnosis\": \"Migraine without aura\",\n  \"symptoms\": \"Headache, nausea\",\n  \"treatmentPlan\": \"Prescribe triptans and hydration\",\n  \"doctorNotes\": \"Review after two weeks\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
+    "/api/auth/password-reset/questions": {
+      "get": {
+        "tags": ["Auth"],
+        "operationId": "getPasswordResetQuestions",
+        "summary": "List active password reset security questions",
+        "responses": {
+          "200": {
+            "description": "Security questions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/SecurityQuestionResponse" }
                 }
               }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/pmr/patient/{{patientId}}/entry",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "pmr",
-                "patient",
-                "{{patientId}}",
-                "entry"
-              ],
-              "query": [
-                {
-                  "key": "hospitalId",
-                  "value": "",
-                  "disabled": true
-                }
-              ]
-            },
-            "description": "DOCTOR only, and only during an active appointment window with the patient."
-          },
-          "response": []
+            }
+          }
         }
-      ]
+      }
     },
-    {
-      "name": "Doctors",
-      "item": [
-        {
-          "name": "List doctors, optionally filtered by hospital",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/doctors",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "doctors"
-              ],
-              "query": [
-                {
-                  "key": "hospitalId",
-                  "value": "",
-                  "disabled": true
-                },
-                {
-                  "key": "page",
-                  "value": "0",
-                  "disabled": true
-                },
-                {
-                  "key": "size",
-                  "value": "20",
-                  "disabled": true
-                }
-              ]
+    "/api/auth/password-reset/verify": {
+      "post": {
+        "tags": ["Auth"],
+        "operationId": "verifyPasswordResetAnswer",
+        "summary": "Verify a selected security question and answer",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PasswordResetVerifyRequest" }
             }
-          },
-          "response": []
+          }
         },
-        {
-          "name": "Get doctor details by id",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/doctors/{{id}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "doctors",
-                "{{id}}"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Get my doctor profile",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/doctors/profile",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "doctors", "profile"]
-            },
-            "description": "DOCTOR only. Returns degree and specialty as read-only profile information."
-          },
-          "response": []
-        },
-        {
-          "name": "Update my doctor profile",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "PUT",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"doctor.updated@example.com\"\n}",
-              "options": {"raw": {"language": "json"}}
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/doctors/profile",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "doctors", "profile"]
-            },
-            "description": "DOCTOR only. All fields are optional; send only name, phone, and/or email. Degree, experience, and specialty cannot be updated."
-          },
-          "response": []
-        },
-        {
-          "name": "Upload or replace my doctor profile picture",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [{"key": "token", "value": "{{jwt}}", "type": "string"}]
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "file",
-                  "type": "file",
-                  "src": ""
-                }
-              ]
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/doctors/profile/picture",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "doctors", "profile", "picture"]
-            },
-            "description": "DOCTOR only. Accepts JPEG, PNG, or WEBP. Uploading a new picture replaces the previous active profile picture."
-          },
-          "response": []
-        },
-        {
-          "name": "Get my doctor profile picture download URL",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [{"key": "token", "value": "{{jwt}}", "type": "string"}]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/doctors/profile/picture",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "doctors", "profile", "picture"]
-            },
-            "description": "DOCTOR only. Returns a short-lived SAS download URL when a profile picture exists."
-          },
-          "response": []
-        },
-        {
-          "name": "Get a doctor's weekly recurring schedule",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/doctors/{{id}}/schedule",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "doctors",
-                "{{id}}",
-                "schedule"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Save a doctor's weekly recurring schedule",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
+        "responses": {
+          "200": {
+            "description": "Reset token issued",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PasswordResetTokenResponse" }
               }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "[\n  {\n    \"dayOfWeek\": 0,\n    \"startTime\": \"09:00:00\",\n    \"endTime\": \"13:00:00\",\n    \"slotDurationMinutes\": 15,\n    \"sessionType\": \"MORNING\"\n  }\n]",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/doctors/{{id}}/schedule",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "doctors",
-                "{{id}}",
-                "schedule"
-              ]
-            },
-            "description": "One schedule row per doctor per weekday (day_of_week 0=Mon ... 6=Sun)."
-          },
-          "response": []
-        },
-        {
-          "name": "Get a doctor's calendar availability between two dates",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/doctors/{{id}}/calendar?from=&to=",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "doctors",
-                "{{id}}",
-                "calendar"
-              ],
-              "query": [
-                {
-                  "key": "from",
-                  "value": ""
-                },
-                {
-                  "key": "to",
-                  "value": ""
-                }
-              ]
             }
-          },
-          "response": []
+          }
         }
-      ]
+      }
     },
-    {
-      "name": "Documents",
-      "item": [
-        {
-          "name": "Upload a document",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "file",
-                  "type": "file",
-                  "src": "/C:/Users/ujjwala.zope/OneDrive - Pine Labs Private Limited/Personal/Form19.pdf"
-                },
-                {
-                  "key": "patientId",
-                  "type": "text",
-                  "src": "1",
-                  "value": "13"
-                },
-                {
-                  "key": "hospitalId",
-                  "type": "text",
-                  "src": "1",
-                  "value": "1"
-                },
-                {
-                  "key": "appointmentId",
-                  "type": "text",
-                  "src": "1",
-                  "disabled": true
-                },
-                {
-                  "key": "documentType",
-                  "type": "text",
-                  "src": "BILL",
-                  "value": "PREVIOUS_RECORD"
-                }
-              ]
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/documents/upload",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "documents",
-                "upload"
-              ]
-            },
-            "description": "PATIENT may upload PREVIOUS_RECORD type only (for themselves). ADMIN may upload any type for their hospital."
-          },
-          "response": []
-        },
-        {
-          "name": "List documents for a patient",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/documents/patient/{{patientId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "documents",
-                "patient",
-                "{{patientId}}"
-              ],
-              "query": [
-                {
-                  "key": "documentType",
-                  "value": "",
-                  "disabled": true
-                },
-                {
-                  "key": "appointmentId",
-                  "value": "",
-                  "disabled": true
-                },
-                {
-                  "key": "page",
-                  "value": "0",
-                  "disabled": true
-                },
-                {
-                  "key": "size",
-                  "value": "20",
-                  "disabled": true
-                }
-              ]
-            },
-            "description": "PATIENT sees own visible documents. ADMIN sees all for their hospital. DOCTOR sees patient-uploaded documents within the appointment time window."
-          },
-          "response": []
-        },
-        {
-          "name": "Get a SAS download URL for a document",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/documents/{{id}}/download",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "documents",
-                "{{id}}",
-                "download"
-              ]
+    "/api/auth/password-reset/complete": {
+      "post": {
+        "tags": ["Auth"],
+        "operationId": "completePasswordReset",
+        "summary": "Set a new password using a reset token",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PasswordResetCompleteRequest" }
             }
-          },
-          "response": []
+          }
         },
-        {
-          "name": "Delete a document",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/documents/{{id}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "documents",
-                "{{id}}"
-              ]
-            }
-          },
-          "response": []
+        "responses": {
+          "204": { "description": "Password reset completed" }
         }
-      ]
+      }
     },
-    {
-      "name": "Notifications",
-      "item": [
-        {
-          "name": "Get notifications for the current user",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/notifications/my",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "notifications",
-                "my"
-              ],
-              "query": [
-                {
-                  "key": "isRead",
-                  "value": "",
-                  "disabled": true
-                },
-                {
-                  "key": "page",
-                  "value": "0",
-                  "disabled": true
-                },
-                {
-                  "key": "size",
-                  "value": "20",
-                  "disabled": true
-                }
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Get unread notification count for the current user",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/notifications/unread-count",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "notifications",
-                "unread-count"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Mark all notifications as read for the current user",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "PATCH",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/notifications/read-all",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "notifications",
-                "read-all"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Mark a single notification as read",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "PATCH",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/notifications/{{id}}/read",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "notifications",
-                "{{id}}",
-                "read"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Send a notification (ADMIN only)",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{jwt}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"recipientUserType\": \"PATIENT\",\n  \"recipientId\": 201,\n  \"title\": \"Appointment Reminder\",\n  \"message\": \"Your appointment is scheduled for tomorrow at 10:30 AM.\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/notifications",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "notifications"
-              ]
-            }
-          },
-          "response": []
+    "/api/auth/logout": {
+      "post": {
+        "tags": ["Auth"],
+        "operationId": "logout",
+        "summary": "Log out the current user by invalidating the JWT",
+        "parameters": [
+          { "name": "Authorization", "in": "header", "schema": { "type": "string" }, "description": "Bearer token, e.g. 'Bearer <jwt>'" }
+        ],
+        "responses": {
+          "200": { "description": "Logged out successfully" }
         }
-      ]
+      }
     },
-    {
-      "name": "Admin",
-      "item": [
-        {
-          "name": "Get my admin profile",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [{"key": "token", "value": "{{jwt}}", "type": "string"}]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/admin/profile",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "admin", "profile"]
-            },
-            "description": "ADMIN only. Mobile number, hospital, and role are read-only."
-          },
-          "response": []
-        },
-        {
-          "name": "Update my admin profile",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [{"key": "token", "value": "{{jwt}}", "type": "string"}]
-            },
-            "method": "PUT",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Updated Administrator\"\n}",
-              "options": {"raw": {"language": "json"}}
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/admin/profile",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "admin", "profile"]
-            },
-            "description": "ADMIN only. All fields are optional; currently name and email can be updated. Mobile number, hospital, role, password, and security-question fields cannot be updated."
-          },
-          "response": []
+    "/api/admin/profile": {
+      "get": {
+        "tags": ["Admin"],
+        "operationId": "getAdminProfile",
+        "summary": "Get the current admin's own profile",
+        "description": "ADMIN only.",
+        "responses": {
+          "200": {
+            "description": "Admin profile",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AdminProfileResponse" }
+              }
+            }
+          }
         }
-      ]
+      },
+      "put": {
+        "tags": ["Admin"],
+        "operationId": "updateAdminProfile",
+        "summary": "Update the current admin's own profile",
+        "description": "ADMIN only. All request fields are optional. Hospital, role, active status, password, mobile number, and security-question fields cannot be updated.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AdminProfileUpdateRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Admin profile updated",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AdminProfileResponse" }
+              }
+            }
+          }
+        }
+      }
     },
-    {
-      "name": "Password Reset",
-      "item": [
-        {
-          "name": "List password reset security questions",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/auth/password-reset/questions",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "password-reset",
-                "questions"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Verify security question answer",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "const body = pm.response.json();",
-                  "if (body.data?.resetToken) {",
-                  "    pm.collectionVariables.set('resetToken', body.data.resetToken);",
-                  "    console.log('Reset token saved to the collection variables.');",
-                  "}"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"role\": \"PATIENT\",\n  \"identifier\": \"8551002220\",\n  \"questionId\": 1,\n  \"answer\": \"St. Mary's School\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
+    "/api/appointments/slots": {
+      "get": {
+        "tags": ["Appointments"],
+        "operationId": "getAvailableSlots",
+        "summary": "Get available slots for a doctor on a given date",
+        "parameters": [
+          { "name": "doctorId", "in": "query", "required": true, "schema": { "type": "integer", "format": "int64" } },
+          { "name": "date", "in": "query", "required": true, "schema": { "type": "string", "format": "date" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Available slots",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/SlotResponse" }
                 }
               }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/auth/password-reset/verify",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "password-reset",
-                "verify"
-              ]
-            },
-            "description": "Use role PATIENT, DOCTOR, or ADMIN. Identifier is the registered mobile number for patients/admins and phone number for doctors. The answer is normalized case-insensitively by the backend."
-          },
-          "response": []
-        },
-        {
-          "name": "Complete password reset",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"resetToken\": \"{{resetToken}}\",\n  \"newPassword\": \"NewSecret@123\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{baseUrl}}/api/auth/password-reset/complete",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "password-reset",
-                "complete"
-              ]
-            },
-            "description": "Run after Verify security question answer. The reset token is one-time and expires after 10 minutes."
-          },
-          "response": []
+            }
+          }
         }
-      ]
+      }
+    },
+    "/api/appointments/slots/today-summary": {
+      "get": {
+        "tags": ["Appointments"],
+        "operationId": "getTodaySlotsSummary",
+        "summary": "Get total available appointment slots for today across all hospitals and doctors",
+        "description": "Aggregates today's remaining (unbooked) schedule slots for every active doctor in every hospital, with a per-hospital breakdown.",
+        "responses": {
+          "200": {
+            "description": "Today's available slots summary",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TodaySlotsSummaryResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/appointments": {
+      "post": {
+        "tags": ["Appointments"],
+        "operationId": "bookAppointment",
+        "summary": "Book an appointment",
+        "description": "PATIENT books for self by default or for an active family member using patientId. ADMIN and DOCTOR can book for an existing patient using patientId or create a guest patient using patientName and patientMobileNumber. A later patient registration with the same mobile number claims the existing guest record and preserves its history.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AppointmentRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Appointment booked",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AppointmentResponse" }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": ["Appointments"],
+        "operationId": "getAppointments",
+        "summary": "List appointments for the current user",
+        "description": "PATIENT sees their own appointments and those of active family members. DOCTOR sees own appointments. ADMIN sees appointments for their hospital.",
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "type": "string" } },
+          { "name": "date", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 0 } },
+          { "name": "size", "in": "query", "schema": { "type": "integer", "default": 20 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated appointment list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AppointmentSummaryPagedResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/appointments/{id}": {
+      "get": {
+        "tags": ["Appointments"],
+        "operationId": "getAppointmentById",
+        "summary": "Get an appointment by id",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Appointment detail",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AppointmentResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/appointments/{id}/status": {
+      "patch": {
+        "tags": ["Appointments"],
+        "operationId": "updateAppointmentStatus",
+        "summary": "Update the status of an appointment",
+        "description": "A PATIENT may cancel their own appointment or an active family member's appointment. Staff status updates follow their existing role permissions.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/StatusUpdateRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Appointment status updated",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AppointmentResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hospitals": {
+      "get": {
+        "tags": ["Hospitals"],
+        "operationId": "getAllHospitals",
+        "summary": "List all hospitals",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 0 } },
+          { "name": "size", "in": "query", "schema": { "type": "integer", "default": 20 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated hospital list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HospitalPagedResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hospitals/{id}": {
+      "get": {
+        "tags": ["Hospitals"],
+        "operationId": "getHospitalById",
+        "summary": "Get hospital details by id",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Hospital detail",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HospitalDetailResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/patients/profile": {
+      "get": {
+        "tags": ["Patients"],
+        "operationId": "getPatientProfile",
+        "summary": "Get the current patient's own profile",
+        "description": "PATIENT only.",
+        "responses": {
+          "200": {
+            "description": "Patient profile",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PatientResponse" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Patients"],
+        "operationId": "updatePatientProfile",
+        "summary": "Update the current patient's own profile",
+        "description": "PATIENT only.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PatientUpdateRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Patient profile updated",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PatientResponse" }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Patients"],
+        "operationId": "deletePatientAccount",
+        "summary": "Soft-delete the current patient's account",
+        "description": "PATIENT only. Disables the account and invalidates authentication while preserving appointments, medical records, and audit history.",
+        "responses": {
+          "204": { "description": "Patient account soft-deleted" }
+        }
+      }
+    },
+    "/api/patients/{id}": {
+      "get": {
+        "tags": ["Patients"],
+        "operationId": "getPatientById",
+        "summary": "Get a patient by id",
+        "description": "ADMIN or DOCTOR only.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Patient detail",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PatientResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/patients/search": {
+      "get": {
+        "tags": ["Patients"],
+        "operationId": "searchPatients",
+        "summary": "Search patients",
+        "description": "ADMIN searches all patients. DOCTOR searches patients linked to the doctor's hospital.",
+        "parameters": [
+          { "name": "query", "in": "query", "schema": { "type": "string" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 0 } },
+          { "name": "size", "in": "query", "schema": { "type": "integer", "default": 20 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated patient search results",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PatientSummaryPagedResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pmr/patient/{patientId}": {
+      "get": {
+        "tags": ["PMR"],
+        "operationId": "getPmr",
+        "summary": "Get a patient's PMR summary",
+        "description": "PATIENT (own only). DOCTOR access requires an active appointment window with the patient. ADMIN has no PMR access.",
+        "parameters": [
+          { "name": "patientId", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } },
+          { "name": "hospitalId", "in": "query", "schema": { "type": "integer", "format": "int64" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "PMR summary",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PmrResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pmr/patient/{patientId}/entries": {
+      "get": {
+        "tags": ["PMR"],
+        "operationId": "getPmrEntries",
+        "summary": "List PMR entries for a patient",
+        "description": "PATIENT (own only). DOCTOR access requires an active appointment window with the patient. ADMIN has no PMR access.",
+        "parameters": [
+          { "name": "patientId", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } },
+          { "name": "hospitalId", "in": "query", "schema": { "type": "integer", "format": "int64" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 0 } },
+          { "name": "size", "in": "query", "schema": { "type": "integer", "default": 20 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated PMR entries",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PmrEntryPagedResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pmr/patient/{patientId}/entry": {
+      "post": {
+        "tags": ["PMR"],
+        "operationId": "addPmrEntry",
+        "summary": "Add a PMR entry for a patient",
+        "description": "DOCTOR only, and only during an active appointment window with the patient.",
+        "parameters": [
+          { "name": "patientId", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } },
+          { "name": "hospitalId", "in": "query", "schema": { "type": "integer", "format": "int64" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PmrEntryRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "PMR entry created",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PmrEntryResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/doctors": {
+      "get": {
+        "tags": ["Doctors"],
+        "operationId": "getDoctors",
+        "summary": "List doctors, optionally filtered by hospital",
+        "parameters": [
+          { "name": "hospitalId", "in": "query", "schema": { "type": "integer", "format": "int64" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 0 } },
+          { "name": "size", "in": "query", "schema": { "type": "integer", "default": 20 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated doctor list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DoctorSummaryPagedResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/doctors/profile": {
+      "get": {
+        "tags": ["Doctors"],
+        "operationId": "getDoctorProfile",
+        "summary": "Get the current doctor's own profile",
+        "description": "DOCTOR only. Degree, experience, and specialty are read-only.",
+        "responses": {
+          "200": {
+            "description": "Doctor profile",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DoctorResponse" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Doctors"],
+        "operationId": "updateDoctorProfile",
+        "summary": "Update the current doctor's own profile",
+        "description": "DOCTOR only. All request fields are optional. Degree, experience, specialty, hospital, active status, password, and security-question fields cannot be updated.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/DoctorProfileUpdateRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Doctor profile updated",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DoctorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/doctors/profile/picture": {
+      "post": {
+        "tags": ["Doctors"],
+        "operationId": "uploadDoctorProfilePicture",
+        "summary": "Upload or replace the current doctor's profile picture",
+        "description": "DOCTOR only. The picture is optional and is stored as a PROFILE_PICTURE document linked to the doctor.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["file"],
+                "properties": {
+                  "file": { "type": "string", "format": "binary" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Doctor profile picture uploaded",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DocumentResponse" }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": ["Doctors"],
+        "operationId": "getDoctorProfilePictureDownloadUrl",
+        "summary": "Get the current doctor's profile picture download URL",
+        "description": "DOCTOR only. Returns a short-lived download URL when a profile picture exists.",
+        "responses": {
+          "200": {
+            "description": "Profile picture download URL",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DownloadUrlResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/doctors/{id}": {
+      "get": {
+        "tags": ["Doctors"],
+        "operationId": "getDoctorById",
+        "summary": "Get doctor details by id",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Doctor detail",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DoctorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/doctors/{id}/schedule": {
+      "get": {
+        "tags": ["Doctors"],
+        "operationId": "getDoctorSchedule",
+        "summary": "Get a doctor's weekly recurring schedule",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Doctor schedule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/ScheduleResponse" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Doctors"],
+        "operationId": "saveDoctorSchedule",
+        "summary": "Save a doctor's weekly recurring schedule",
+        "description": "One schedule row per doctor per weekday (day_of_week 0=Mon ... 6=Sun).",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/ScheduleRequest" }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Schedule saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/ScheduleResponse" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/doctors/{id}/calendar": {
+      "get": {
+        "tags": ["Doctors"],
+        "operationId": "getDoctorCalendar",
+        "summary": "Get a doctor's calendar availability between two dates",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } },
+          { "name": "from", "in": "query", "required": true, "schema": { "type": "string", "format": "date" } },
+          { "name": "to", "in": "query", "required": true, "schema": { "type": "string", "format": "date" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Calendar availability",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/CalendarDayResponse" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/documents/upload": {
+      "post": {
+        "tags": ["Documents"],
+        "operationId": "uploadDocument",
+        "summary": "Upload a document",
+        "description": "PATIENT may upload PREVIOUS_RECORD type only (for themselves). ADMIN may upload any type for their hospital.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["file", "patientId", "hospitalId", "documentType"],
+                "properties": {
+                  "file": { "type": "string", "format": "binary" },
+                  "patientId": { "type": "integer", "format": "int64" },
+                  "hospitalId": { "type": "integer", "format": "int64" },
+                  "appointmentId": { "type": "integer", "format": "int64" },
+                    "documentType": { "type": "string", "enum": ["BILL","PRESCRIPTION","REPORT","DOCTOR_NOTE","PREVIOUS_RECORD"] }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Document uploaded",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DocumentResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/documents/patient/{patientId}": {
+      "get": {
+        "tags": ["Documents"],
+        "operationId": "getPatientDocuments",
+        "summary": "List documents for a patient",
+        "description": "PATIENT sees own visible documents. ADMIN sees all for their hospital. DOCTOR sees patient-uploaded documents within the appointment time window.",
+        "parameters": [
+          { "name": "patientId", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } },
+          { "name": "documentType", "in": "query", "schema": { "type": "string" } },
+          { "name": "appointmentId", "in": "query", "schema": { "type": "integer", "format": "int64" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 0 } },
+          { "name": "size", "in": "query", "schema": { "type": "integer", "default": 20 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Document list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DocumentSummaryPagedResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/documents/{id}/download": {
+      "get": {
+        "tags": ["Documents"],
+        "operationId": "getDocumentDownloadUrl",
+        "summary": "Get a SAS download URL for a document",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "SAS download URL",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DownloadUrlResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/documents/{id}": {
+      "delete": {
+        "tags": ["Documents"],
+        "operationId": "deleteDocument",
+        "summary": "Delete a document",
+        "description": "PATIENT may delete their own document. ADMIN may delete documents in their hospital. The Azure Blob file is permanently deleted and the database metadata is soft-deleted for audit history.",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } }
+        ],
+        "responses": {
+          "200": { "description": "Document removed" }
+        }
+      }
+    },
+    "/api/notifications/my": {
+      "get": {
+        "tags": ["Notifications"],
+        "operationId": "getMyNotifications",
+        "summary": "Get notifications for the current user",
+        "parameters": [
+          { "name": "isRead", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 0 } },
+          { "name": "size", "in": "query", "schema": { "type": "integer", "default": 20 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated notifications",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NotificationPagedResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/unread-count": {
+      "get": {
+        "tags": ["Notifications"],
+        "operationId": "getUnreadNotificationCount",
+        "summary": "Get unread notification count for the current user",
+        "responses": {
+          "200": {
+            "description": "Unread count",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UnreadCountResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/read-all": {
+      "patch": {
+        "tags": ["Notifications"],
+        "operationId": "markAllNotificationsRead",
+        "summary": "Mark all notifications as read for the current user",
+        "responses": {
+          "200": { "description": "All notifications marked as read" }
+        }
+      }
+    },
+    "/api/notifications/{id}/read": {
+      "patch": {
+        "tags": ["Notifications"],
+        "operationId": "markNotificationRead",
+        "summary": "Mark a single notification as read",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Notification marked read",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MarkReadResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications": {
+      "post": {
+        "tags": ["Notifications"],
+        "operationId": "sendNotification",
+        "summary": "Send a notification (ADMIN only)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/NotificationRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Notification sent",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NotificationSentResponse" }
+              }
+            }
+          }
+        }
+      }
     }
-  ],
-  "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://localhost:8080"
-    },
-    {
-      "key": "jwt",
-      "value": ""
-    },
-    {
-      "key": "resetToken",
-      "value": ""
-    },
-    { "key": "verificationToken", "value": "" },
-    { "key": "otpMobileNumber", "value": "" },
-    { "key": "otpRole", "value": "PATIENT" },
-    { "key": "otpCode", "value": "" },
-    {
-      "key": "internalToken",
-      "value": ""
-    },
-    {
-      "key": "id",
-      "value": "1"
-    },
-    {
-      "key": "doctorId",
-      "value": "1"
-    },
-    {
-      "key": "hospitalId",
-      "value": "1"
-    },
-    {
-      "key": "patientId",
-      "value": "1"
-    },
-    {
-      "key": "appointmentId",
-      "value": "1"
-    },
-    {
-      "key": "documentId",
-      "value": "1"
+  },
+  "components": {
+    "schemas": {
+      "SecurityQuestionResponse": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "format": "int64" },
+          "question": { "type": "string" }
+        },
+        "required": ["id", "question"]
+      },
+      "PasswordResetVerifyRequest": {
+        "type": "object",
+        "properties": {
+          "role": { "type": "string", "enum": ["PATIENT", "DOCTOR", "ADMIN"] },
+          "identifier": { "type": "string", "minLength": 1, "maxLength": 20 },
+          "questionId": { "type": "integer", "format": "int64" },
+          "answer": { "type": "string", "minLength": 1, "maxLength": 255 }
+        },
+        "required": ["role", "identifier", "questionId", "answer"]
+      },
+      "PasswordResetTokenResponse": {
+        "type": "object",
+        "properties": {
+          "resetToken": { "type": "string" },
+          "expiresAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["resetToken", "expiresAt"]
+      },
+      "PasswordResetCompleteRequest": {
+        "type": "object",
+        "properties": {
+          "resetToken": { "type": "string", "minLength": 1 },
+          "newPassword": { "type": "string", "minLength": 8, "maxLength": 128 }
+        },
+        "required": ["resetToken", "newPassword"]
+      },
+      "AuthResponse": {
+        "type": "object",
+        "description": "Authentication response containing the JWT and caller identity information.",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "JWT token issued after successful authentication.",
+            "example": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.signature"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Authenticated user identifier.",
+            "example": 101
+          },
+          "name": {
+            "type": "string",
+            "description": "Authenticated user display name.",
+            "example": "Dr. Meera Shah"
+          },
+          "role": {
+            "type": "string",
+            "description": "Authenticated user role.",
+            "enum": [
+              "PATIENT",
+              "DOCTOR",
+              "ADMIN"
+            ],
+            "example": "DOCTOR"
+          },
+          "hospitalId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "Hospital identifier for doctor and admin logins; null for patients.",
+            "example": 12
+          }
+        },
+        "required": [
+          "token",
+          "id",
+          "name",
+          "role"
+        ]
+      },
+      "LoginRequest": {
+        "type": "object",
+        "description": "Unified login payload for PATIENT, DOCTOR, and ADMIN roles (mobile number + password). The role itself is selected via the 'role' query parameter on the login endpoint.",
+        "properties": {
+          "mobileNumber": {
+            "type": "string",
+            "pattern": "^[0-9]{10}$",
+            "description": "Registered 10-digit mobile number.",
+            "example": "9876543210"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "description": "Account password (min 8 characters).",
+            "example": "Secret@123"
+          }
+        },
+        "required": [
+          "mobileNumber",
+          "password"
+        ]
+      },
+      "OtpSendRequest": {
+        "type": "object",
+        "required": ["mobileNumber", "purpose"],
+        "properties": {
+          "mobileNumber": { "type": "string", "pattern": "^(?:[+]91)?[0-9]{10}$" },
+          "purpose": { "type": "string", "enum": ["REGISTRATION", "PASSWORD_RESET"] },
+          "role": { "type": "string", "enum": ["PATIENT", "DOCTOR", "ADMIN"], "description": "Required for password reset. Omit for registration." }
+        }
+      },
+      "OtpVerifyRequest": {
+        "type": "object",
+        "required": ["mobileNumber", "purpose", "otp"],
+        "properties": {
+          "mobileNumber": { "type": "string", "pattern": "^(?:[+]91)?[0-9]{10}$" },
+          "purpose": { "type": "string", "enum": ["REGISTRATION", "PASSWORD_RESET"] },
+          "role": { "type": "string", "enum": ["PATIENT", "DOCTOR", "ADMIN"], "description": "Required for password reset. Omit for registration." },
+          "otp": { "type": "string", "pattern": "^[0-9]{6}$" }
+        }
+      },
+      "OtpSendResponse": {
+        "type": "object",
+        "properties": {
+          "expiresInSeconds": { "type": "integer" },
+          "resendAfterSeconds": { "type": "integer" }
+        }
+      },
+      "OtpVerifyResponse": {
+        "type": "object",
+        "properties": {
+          "verificationToken": { "type": "string", "description": "Issued for registration." },
+          "resetToken": { "type": "string", "description": "Issued for password reset and accepted by the existing reset completion endpoint." },
+          "expiresAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "PatientRegisterRequest": {
+        "type": "object",
+        "description": "Request payload to register a new patient.",
+        "properties": {
+          "verificationToken": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Single-use token from registration OTP verification for this mobile number."
+          },
+          "name": {
+            "type": "string",
+            "description": "Patient full name.",
+            "example": "Asha Patil"
+          },
+          "gender": {
+            "type": "string",
+            "description": "Patient gender.",
+            "example": "FEMALE"
+          },
+          "dob": {
+            "type": "string",
+            "format": "date",
+            "description": "Patient date of birth.",
+            "example": "1992-08-15"
+          },
+          "mobileNumber": {
+            "type": "string",
+            "pattern": "^(?:[+]91)?[0-9]{10}$",
+            "description": "Patient 10-digit mobile number with optional +91 prefix.",
+            "example": "9876543210"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "Patient email address.",
+            "example": "asha.patil@example.com"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "description": "Patient account password (min 8 characters).",
+            "example": "Secret@123"
+          },
+          "securityQuestionId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Selected active security question identifier (required)."
+          },
+          "securityAnswer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Answer to the selected security question (required and non-empty)."
+          },
+          "address": {
+            "type": "string",
+            "description": "Patient residential address.",
+            "example": "12 MG Road, Pune, MH"
+          },
+          "emergencyContactNumber": {
+            "type": "string",
+            "pattern": "^[0-9]{10}$",
+            "description": "Emergency contact 10-digit mobile number.",
+            "example": "9876500000"
+          },
+          "bloodGroup": {
+            "type": "string",
+            "enum": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"],
+            "description": "Patient blood group.",
+            "example": "O+"
+          },
+          "permanentIllness": {
+            "type": "string",
+            "description": "Long-term / permanent illness details, if any.",
+            "example": "Type 2 Diabetes"
+          }
+        },
+        "required": [
+          "name",
+          "gender",
+          "dob",
+          "mobileNumber",
+          "password",
+          "securityQuestionId",
+          "securityAnswer",
+          "verificationToken"
+        ]
+      },
+      "AppointmentRequest": {
+        "type": "object",
+        "description": "Request payload to book an appointment.",
+        "properties": {
+          "patientId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Patient receiving care. PATIENT callers may omit this for self-booking or provide an active family member's patient ID.",
+            "example": 201
+          },
+          "patientName": {
+            "type": "string",
+            "description": "Guest patient name. Required with patientMobileNumber when patientId is omitted for ADMIN or DOCTOR booking."
+          },
+          "patientMobileNumber": {
+            "type": "string",
+            "pattern": "^[0-9]{10}$",
+            "description": "Guest patient mobile number. Required with patientName when patientId is omitted for ADMIN or DOCTOR booking."
+          },
+          "patientGender": {
+            "type": "string",
+            "enum": ["MALE", "FEMALE", "OTHER"],
+            "description": "Optional guest patient gender; defaults to OTHER."
+          },
+          "patientDob": {
+            "type": "string",
+            "format": "date",
+            "description": "Required for an offline appointment when the patient does not already have a date of birth. If a date of birth is already saved, any value provided for an offline booking must match it. Optional for online guest booking."
+          },
+          "doctorId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Doctor identifier.",
+            "example": 301
+          },
+          "hospitalId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Hospital identifier.",
+            "example": 12
+          },
+          "appointmentDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Appointment date.",
+            "example": "2026-07-01"
+          },
+          "startTime": {
+            "type": "string",
+            "format": "time",
+            "description": "Appointment slot start time in local time.",
+            "example": "10:30:00"
+          },
+          "isOffline": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether the appointment is booked for an offline visit.",
+            "example": false
+          },
+          "notes": {
+            "type": "string",
+            "description": "Optional booking notes.",
+            "example": "Follow-up visit for migraine symptoms"
+          }
+        },
+        "required": [
+          "doctorId",
+          "hospitalId",
+          "appointmentDate",
+          "startTime"
+        ]
+      },
+      "AppointmentResponse": {
+        "type": "object",
+        "description": "Detailed appointment response.",
+        "properties": {
+          "patientAge": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "description": "Patient age in completed years on the offline appointment date. Null for online appointments or when date of birth is unavailable."
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Appointment identifier.",
+            "example": 501
+          },
+          "patientId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "Patient identifier.",
+            "example": 201
+          },
+          "patientName": {
+            "type": "string",
+            "description": "Patient name.",
+            "example": "Asha Patil"
+          },
+          "doctorId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Doctor identifier.",
+            "example": 301
+          },
+          "doctorName": {
+            "type": "string",
+            "description": "Doctor name.",
+            "example": "Dr. Meera Shah"
+          },
+          "hospitalId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Hospital identifier.",
+            "example": 12
+          },
+          "hospitalName": {
+            "type": "string",
+            "description": "Hospital name.",
+            "example": "Sunrise Care Hospital"
+          },
+          "appointmentDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Appointment date.",
+            "example": "2026-07-01"
+          },
+          "startTime": {
+            "type": "string",
+            "format": "time",
+            "description": "Appointment start time.",
+            "example": "10:30:00"
+          },
+          "endTime": {
+            "type": "string",
+            "format": "time",
+            "description": "Appointment end time.",
+            "example": "10:45:00"
+          },
+          "status": {
+            "type": "string",
+            "description": "Current appointment status.",
+            "example": "SCHEDULED"
+          },
+          "isOffline": {
+            "type": "boolean",
+            "description": "Whether the appointment is offline.",
+            "example": false
+          },
+          "notes": {
+            "type": "string",
+            "description": "Appointment notes.",
+            "example": "Follow-up visit for migraine symptoms"
+          },
+          "bookedByRole": {
+            "type": "string",
+            "description": "Role that booked the appointment.",
+            "example": "PATIENT"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when the appointment was created.",
+            "example": "2026-06-27T11:30:00Z"
+          }
+        }
+      },
+      "AppointmentSummaryResponse": {
+        "type": "object",
+        "description": "Compact appointment summary for list screens.",
+        "properties": {
+          "patientAge": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "description": "Patient age in completed years on the offline appointment date. Null for online appointments or when date of birth is unavailable."
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Appointment identifier.",
+            "example": 501
+          },
+          "patientName": {
+            "type": "string",
+            "description": "Patient name.",
+            "example": "Asha Patil"
+          },
+          "doctorName": {
+            "type": "string",
+            "description": "Doctor name.",
+            "example": "Dr. Meera Shah"
+          },
+          "appointmentDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Appointment date.",
+            "example": "2026-07-01"
+          },
+          "startTime": {
+            "type": "string",
+            "format": "time",
+            "description": "Appointment start time.",
+            "example": "10:30:00"
+          },
+          "endTime": {
+            "type": "string",
+            "format": "time",
+            "description": "Appointment end time.",
+            "example": "10:45:00"
+          },
+          "status": {
+            "type": "string",
+            "description": "Appointment status.",
+            "example": "SCHEDULED"
+          },
+          "isOffline": {
+            "type": "boolean",
+            "description": "Whether the appointment is offline.",
+            "example": false
+          }
+        }
+      },
+      "AppointmentSummaryPagedResponse": {
+        "type": "object",
+        "description": "Paginated list of appointment summaries.",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/AppointmentSummaryResponse" }
+          },
+          "page": { "type": "integer", "example": 0 },
+          "size": { "type": "integer", "example": 20 },
+          "totalElements": { "type": "integer", "format": "int64", "example": 42 },
+          "totalPages": { "type": "integer", "example": 3 }
+        }
+      },
+      "SlotResponse": {
+        "type": "object",
+        "description": "Available appointment slot window.",
+        "properties": {
+          "startTime": {
+            "type": "string",
+            "format": "time",
+            "description": "Slot start time.",
+            "example": "10:30:00"
+          },
+          "endTime": {
+            "type": "string",
+            "format": "time",
+            "description": "Slot end time.",
+            "example": "10:45:00"
+          }
+        }
+      },
+      "TodaySlotsSummaryResponse": {
+        "type": "object",
+        "description": "Aggregate count of available appointment slots today across all hospitals and doctors.",
+        "properties": {
+          "date": { "type": "string", "format": "date", "example": "2026-09-12" },
+          "totalAvailableSlots": { "type": "integer", "example": 128 },
+          "totalHospitals": { "type": "integer", "example": 4 },
+          "totalDoctors": { "type": "integer", "example": 22 }
+        }
+      },
+      "StatusUpdateRequest": {
+        "type": "object",
+        "description": "Request payload to update an appointment status.",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "New appointment status.",
+            "example": "CANCELLED"
+          },
+          "notes": {
+            "type": "string",
+            "description": "Optional status update notes.",
+            "example": "Patient requested cancellation"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "PmrEntryRequest": {
+        "type": "object",
+        "description": "Request payload to add a PMR entry.",
+        "properties": {
+          "appointmentId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Linked appointment identifier.",
+            "example": 501
+          },
+          "entryDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Date of the PMR entry.",
+            "example": "2026-07-01"
+          },
+          "diagnosis": {
+            "type": "string",
+            "description": "Diagnosis notes.",
+            "example": "Migraine without aura"
+          },
+          "symptoms": {
+            "type": "string",
+            "description": "Observed symptoms.",
+            "example": "Headache, nausea"
+          },
+          "treatmentPlan": {
+            "type": "string",
+            "description": "Treatment plan recommended by the doctor.",
+            "example": "Prescribe triptans and hydration"
+          },
+          "doctorNotes": {
+            "type": "string",
+            "description": "Additional doctor notes.",
+            "example": "Review after two weeks"
+          }
+        },
+        "required": [
+          "appointmentId",
+          "entryDate"
+        ]
+      },
+      "PmrEntryResponse": {
+        "type": "object",
+        "description": "PMR entry details.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "PMR entry identifier.",
+            "example": 801
+          },
+          "doctorId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Doctor identifier.",
+            "example": 301
+          },
+          "doctorName": {
+            "type": "string",
+            "description": "Doctor name.",
+            "example": "Dr. Meera Shah"
+          },
+          "appointmentId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Linked appointment identifier.",
+            "example": 501
+          },
+          "entryDate": {
+            "type": "string",
+            "format": "date",
+            "description": "PMR entry date.",
+            "example": "2026-07-01"
+          },
+          "diagnosis": {
+            "type": "string",
+            "description": "Diagnosis details.",
+            "example": "Migraine without aura"
+          },
+          "symptoms": {
+            "type": "string",
+            "description": "Symptoms recorded in the PMR.",
+            "example": "Headache, nausea"
+          },
+          "treatmentPlan": {
+            "type": "string",
+            "description": "Treatment plan.",
+            "example": "Prescribe triptans and hydration"
+          },
+          "doctorNotes": {
+            "type": "string",
+            "description": "Doctor notes.",
+            "example": "Review after two weeks"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when the PMR entry was created.",
+            "example": "2026-07-01T09:45:00Z"
+          }
+        }
+      },
+      "PmrEntryPagedResponse": {
+        "type": "object",
+        "description": "Paginated list of PMR entries.",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PmrEntryResponse" }
+          },
+          "page": { "type": "integer", "example": 0 },
+          "size": { "type": "integer", "example": 20 },
+          "totalElements": { "type": "integer", "format": "int64", "example": 42 },
+          "totalPages": { "type": "integer", "example": 3 }
+        }
+      },
+      "PmrResponse": {
+        "type": "object",
+        "description": "Patient medical record summary.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "PMR identifier.",
+            "example": 701
+          },
+          "patientId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Patient identifier.",
+            "example": 201
+          },
+          "patientName": {
+            "type": "string",
+            "description": "Patient name.",
+            "example": "Asha Patil"
+          },
+          "hospitalId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Hospital identifier.",
+            "example": 12
+          },
+          "hospitalName": {
+            "type": "string",
+            "description": "Hospital name.",
+            "example": "Sunrise Care Hospital"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when the PMR was created.",
+            "example": "2026-06-01T08:00:00Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when the PMR was last updated.",
+            "example": "2026-07-01T09:45:00Z"
+          }
+        }
+      },
+      "HospitalResponse": {
+        "type": "object",
+        "description": "Hospital summary response.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Hospital identifier.",
+            "example": 12
+          },
+          "name": {
+            "type": "string",
+            "description": "Hospital name.",
+            "example": "Sunrise Care Hospital"
+          },
+          "address": {
+            "type": "string",
+            "description": "Hospital street address.",
+            "example": "12 MG Road"
+          },
+          "city": {
+            "type": "string",
+            "description": "Hospital city.",
+            "example": "Pune"
+          },
+          "phone": {
+            "type": "string",
+            "description": "Hospital contact number.",
+            "example": "02012345678"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "Hospital contact email.",
+            "example": "contact@sunrisecare.com"
+          }
+        }
+      },
+      "HospitalPagedResponse": {
+        "type": "object",
+        "description": "Paginated list of hospitals.",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/HospitalResponse" }
+          },
+          "page": { "type": "integer", "example": 0 },
+          "size": { "type": "integer", "example": 20 },
+          "totalElements": { "type": "integer", "format": "int64", "example": 42 },
+          "totalPages": { "type": "integer", "example": 3 }
+        }
+      },
+      "HospitalDetailResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/HospitalResponse"
+          },
+          {
+            "type": "object",
+            "description": "Hospital detail including active doctors.",
+            "properties": {
+              "doctors": {
+                "type": "array",
+                "description": "Active doctors available at the hospital.",
+                "items": {
+                  "$ref": "#/components/schemas/DoctorSummaryResponse"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "DoctorProfileUpdateRequest": {
+        "type": "object",
+        "description": "Optional fields for updating the current doctor's profile. Degree, experience, and specialty are intentionally excluded.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Updated doctor name."
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^[0-9]{10}$",
+            "description": "Updated doctor phone number."
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "Updated doctor email address."
+          }
+        },
+        "minProperties": 1
+      },
+      "AdminProfileResponse": {
+        "type": "object",
+        "description": "Admin profile response without sensitive credentials.",
+        "properties": {
+          "id": { "type": "integer", "format": "int64", "description": "Admin identifier." },
+          "name": { "type": "string", "description": "Admin name." },
+          "mobileNumber": { "type": "string", "description": "Admin mobile number." },
+          "email": { "type": "string", "format": "email", "nullable": true, "description": "Admin email address." },
+          "hospitalId": { "type": "integer", "format": "int64", "description": "Admin hospital identifier." },
+          "role": { "type": "string", "description": "Admin role." },
+          "isActive": { "type": "boolean", "description": "Whether the admin account is active." },
+          "createdAt": { "type": "string", "format": "date-time", "description": "Account creation timestamp." }
+        }
+      },
+      "AdminProfileUpdateRequest": {
+        "type": "object",
+        "description": "Optional fields for updating the current admin's profile. Mobile number, hospital, role, and security fields are intentionally excluded.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Updated admin name."
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "Updated admin email address."
+          }
+        },
+        "minProperties": 1
+      },
+      "DoctorResponse": {
+        "type": "object",
+        "description": "Doctor detail response.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Doctor identifier.",
+            "example": 301
+          },
+          "name": {
+            "type": "string",
+            "description": "Doctor name.",
+            "example": "Dr. Meera Shah"
+          },
+          "specialization": {
+            "type": "string",
+            "description": "Doctor specialization.",
+            "example": "Neurology"
+          },
+          "education": {
+            "type": "string",
+            "description": "Doctor educational qualification.",
+            "example": "MD, DM Neurology"
+          },
+          "phone": {
+            "type": "string",
+            "description": "Doctor mobile number.",
+            "example": "9988776655"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "Doctor email address.",
+            "example": "meera.shah@example.com"
+          },
+          "hospitalId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Hospital identifier.",
+            "example": 12
+          },
+          "hospitalName": {
+            "type": "string",
+            "description": "Hospital name.",
+            "example": "Sunrise Care Hospital"
+          },
+          "profilePictureDocumentId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "Latest visible profile-picture document linked to the doctor."
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Whether the doctor account is active.",
+            "example": true
+          }
+        }
+      },
+      "DoctorSummaryResponse": {
+        "type": "object",
+        "description": "Compact doctor summary.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Doctor identifier.",
+            "example": 301
+          },
+          "name": {
+            "type": "string",
+            "description": "Doctor name.",
+            "example": "Dr. Meera Shah"
+          },
+          "specialization": {
+            "type": "string",
+            "description": "Doctor specialization.",
+            "example": "Neurology"
+          },
+          "education": {
+            "type": "string",
+            "description": "Doctor educational qualification.",
+            "example": "MD, DM Neurology"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Whether the doctor account is active.",
+            "example": true
+          }
+        }
+      },
+      "DoctorSummaryPagedResponse": {
+        "type": "object",
+        "description": "Paginated list of doctor summaries.",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/DoctorSummaryResponse" }
+          },
+          "page": { "type": "integer", "example": 0 },
+          "size": { "type": "integer", "example": 20 },
+          "totalElements": { "type": "integer", "format": "int64", "example": 42 },
+          "totalPages": { "type": "integer", "example": 3 }
+        }
+      },
+      "CalendarDayResponse": {
+        "type": "object",
+        "description": "Slot availability summary for a single calendar day.",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The calendar date.",
+            "example": "2026-07-22"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["NO_SCHEDULE", "AVAILABLE", "FULL"],
+            "description": "Availability status for the day.",
+            "example": "AVAILABLE"
+          },
+          "totalSlots": {
+            "type": "integer",
+            "description": "Total slots configured for the day.",
+            "example": 14
+          },
+          "bookedSlots": {
+            "type": "integer",
+            "description": "Number of booked (non-cancelled) appointments.",
+            "example": 6
+          },
+          "availableSlots": {
+            "type": "integer",
+            "description": "Remaining open slots.",
+            "example": 8
+          },
+          "morningTotalSlots": {
+            "type": "integer",
+            "description": "Total morning slots (before 12:00).",
+            "example": 6
+          },
+          "morningAvailableSlots": {
+            "type": "integer",
+            "description": "Available morning slots (before 12:00).",
+            "example": 3
+          },
+          "eveningTotalSlots": {
+            "type": "integer",
+            "description": "Total evening slots (12:00 and after).",
+            "example": 8
+          },
+          "eveningAvailableSlots": {
+            "type": "integer",
+            "description": "Available evening slots (12:00 and after).",
+            "example": 5
+          }
+        }
+      },
+      "ScheduleRequest": {
+        "type": "object",
+        "description": "Request payload to save a doctor's weekly schedule.",
+        "properties": {
+          "dayOfWeek": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6,
+            "description": "Day of week index where 0 is Monday and 6 is Sunday.",
+            "example": 0
+          },
+          "startTime": {
+            "type": "string",
+            "format": "time",
+            "description": "Schedule start time.",
+            "example": "09:00:00"
+          },
+          "endTime": {
+            "type": "string",
+            "format": "time",
+            "description": "Schedule end time.",
+            "example": "13:00:00"
+          },
+          "slotDurationMinutes": {
+            "type": "integer",
+            "minimum": 5,
+            "description": "Duration of each slot in minutes.",
+            "example": 15
+          },
+          "sessionType": {
+            "type": "string",
+            "enum": ["MORNING", "EVENING"],
+            "description": "Session type: MORNING or EVENING.",
+            "example": "MORNING"
+          }
+        },
+        "required": [
+          "dayOfWeek",
+          "startTime",
+          "endTime",
+          "slotDurationMinutes",
+          "sessionType"
+        ]
+      },
+      "ScheduleResponse": {
+        "type": "object",
+        "description": "Doctor schedule entry response.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Schedule identifier.",
+            "example": 901
+          },
+          "dayOfWeek": {
+            "type": "integer",
+            "description": "Day of week index where 0 is Monday and 6 is Sunday.",
+            "example": 0
+          },
+          "dayLabel": {
+            "type": "string",
+            "description": "Human-readable day label.",
+            "example": "Monday"
+          },
+          "startTime": {
+            "type": "string",
+            "format": "time",
+            "description": "Schedule start time.",
+            "example": "09:00:00"
+          },
+          "endTime": {
+            "type": "string",
+            "format": "time",
+            "description": "Schedule end time.",
+            "example": "13:00:00"
+          },
+          "slotDurationMinutes": {
+            "type": "integer",
+            "description": "Duration of each slot in minutes.",
+            "example": 15
+          },
+          "sessionType": {
+            "type": "string",
+            "enum": ["MORNING", "EVENING"],
+            "description": "Session type: MORNING or EVENING.",
+            "example": "MORNING"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Whether the schedule entry is active.",
+            "example": true
+          }
+        }
+      },
+      "PatientResponse": {
+        "type": "object",
+        "description": "Patient detail response.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Patient identifier.",
+            "example": 201
+          },
+          "name": {
+            "type": "string",
+            "description": "Patient name.",
+            "example": "Asha Patil"
+          },
+          "age": {
+            "type": "integer",
+            "description": "Patient age in years, computed from dob.",
+            "example": 34,
+            "readOnly": true
+          },
+          "gender": {
+            "type": "string",
+            "description": "Patient gender.",
+            "example": "FEMALE"
+          },
+          "dob": {
+            "type": "string",
+            "format": "date",
+            "description": "Patient date of birth.",
+            "example": "1992-08-15"
+          },
+          "mobileNumber": {
+            "type": "string",
+            "description": "Patient mobile number.",
+            "example": "9876543210"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "Patient email address.",
+            "example": "asha.patil@example.com"
+          },
+          "address": {
+            "type": "string",
+            "description": "Patient residential address.",
+            "example": "12 MG Road, Pune, MH"
+          },
+          "emergencyContactNumber": {
+            "type": "string",
+            "description": "Emergency contact mobile number.",
+            "example": "9876500000"
+          },
+          "bloodGroup": {
+            "type": "string",
+            "enum": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"],
+            "description": "Patient blood group.",
+            "example": "O+"
+          },
+          "permanentIllness": {
+            "type": "string",
+            "description": "Long-term / permanent illness details, if any.",
+            "example": "Type 2 Diabetes"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when the patient was created.",
+            "example": "2026-06-27T11:30:00Z"
+          }
+        }
+      },
+      "PatientUpdateRequest": {
+        "type": "object",
+        "description": "Request payload to update patient profile details.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Updated patient name.",
+            "example": "Asha P. Patil"
+          },
+          "dob": {
+            "type": "string",
+            "format": "date",
+            "description": "Updated patient date of birth.",
+            "example": "1991-08-15"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "Updated patient email address.",
+            "example": "asha.new@example.com"
+          },
+          "address": {
+            "type": "string",
+            "description": "Updated patient residential address.",
+            "example": "12 MG Road, Pune, MH"
+          },
+          "emergencyContactNumber": {
+            "type": "string",
+            "pattern": "^[0-9]{10}$",
+            "description": "Updated emergency contact 10-digit mobile number.",
+            "example": "9876500000"
+          },
+          "bloodGroup": {
+            "type": "string",
+            "enum": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"],
+            "description": "Updated patient blood group.",
+            "example": "O+"
+          },
+          "permanentIllness": {
+            "type": "string",
+            "description": "Updated long-term / permanent illness details.",
+            "example": "Type 2 Diabetes"
+          }
+        }
+      },
+      "PatientSummaryResponse": {
+        "type": "object",
+        "description": "Compact patient summary.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Patient identifier.",
+            "example": 201
+          },
+          "name": {
+            "type": "string",
+            "description": "Patient name.",
+            "example": "Asha Patil"
+          },
+          "mobileNumber": {
+            "type": "string",
+            "description": "Patient mobile number.",
+            "example": "9876543210"
+          },
+          "age": {
+            "type": "integer",
+            "description": "Patient age in years, computed from dob.",
+            "example": 34,
+            "readOnly": true
+          },
+          "gender": {
+            "type": "string",
+            "description": "Patient gender.",
+            "example": "FEMALE"
+          }
+        }
+      },
+      "PatientSummaryPagedResponse": {
+        "type": "object",
+        "description": "Paginated list of patient summaries.",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PatientSummaryResponse" }
+          },
+          "page": { "type": "integer", "example": 0 },
+          "size": { "type": "integer", "example": 20 },
+          "totalElements": { "type": "integer", "format": "int64", "example": 42 },
+          "totalPages": { "type": "integer", "example": 3 }
+        }
+      },
+      "DocumentResponse": {
+        "type": "object",
+        "description": "Detailed uploaded document response.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Document identifier.",
+            "example": 1001
+          },
+          "patientId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "Patient identifier.",
+            "example": 201
+          },
+          "doctorId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "Doctor identifier for PROFILE_PICTURE documents.",
+            "example": 301
+          },
+          "hospitalId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Hospital identifier.",
+            "example": 12
+          },
+          "appointmentId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "Related appointment identifier when applicable.",
+            "example": 501
+          },
+          "documentType": {
+            "type": "string",
+            "enum": ["BILL", "PRESCRIPTION", "REPORT", "DOCTOR_NOTE", "PREVIOUS_RECORD", "PROFILE_PICTURE"],
+            "description": "Document classification.",
+            "example": "PREVIOUS_RECORD"
+          },
+          "originalFileName": {
+            "type": "string",
+            "description": "Original uploaded file name.",
+            "example": "blood-report.pdf"
+          },
+          "uploadedByRole": {
+            "type": "string",
+            "description": "Role that uploaded the document.",
+            "example": "PATIENT"
+          },
+          "isVisibleToPatient": {
+            "type": "boolean",
+            "description": "Whether the patient can view the document.",
+            "example": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when the document was created.",
+            "example": "2026-06-27T11:30:00Z"
+          }
+        }
+      },
+      "DocumentSummaryResponse": {
+        "type": "object",
+        "description": "Compact document summary.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Document identifier.",
+            "example": 1001
+          },
+          "documentType": {
+            "type": "string",
+            "enum": ["BILL", "PRESCRIPTION", "REPORT", "DOCTOR_NOTE", "PREVIOUS_RECORD", "PROFILE_PICTURE"],
+            "description": "Document classification.",
+            "example": "PREVIOUS_RECORD"
+          },
+          "originalFileName": {
+            "type": "string",
+            "description": "Original uploaded file name.",
+            "example": "blood-report.pdf"
+          },
+          "uploadedByRole": {
+            "type": "string",
+            "description": "Role that uploaded the document.",
+            "example": "PATIENT"
+          },
+          "appointmentId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "description": "Related appointment identifier when applicable.",
+            "example": 501
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when the document was created.",
+            "example": "2026-06-27T11:30:00Z"
+          }
+        }
+      },
+      "DocumentSummaryPagedResponse": {
+        "type": "object",
+        "description": "Paginated list of document summaries.",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/DocumentSummaryResponse" }
+          },
+          "page": { "type": "integer", "example": 0 },
+          "size": { "type": "integer", "example": 20 },
+          "totalElements": { "type": "integer", "format": "int64", "example": 42 },
+          "totalPages": { "type": "integer", "example": 3 }
+        }
+      },
+      "DownloadUrlResponse": {
+        "type": "object",
+        "description": "Time-limited download URL for a document.",
+        "properties": {
+          "downloadUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "SAS URL for downloading the document.",
+            "example": "https://storage.example.com/container/blob.pdf?sv=..."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Offset timestamp when the URL expires.",
+            "example": "2026-06-27T12:30:00+05:30"
+          }
+        }
+      },
+      "NotificationRequest": {
+        "type": "object",
+        "description": "Request payload to create a notification.",
+        "properties": {
+          "recipientUserType": {
+            "type": "string",
+            "description": "Recipient role or user type.",
+            "example": "PATIENT"
+          },
+          "recipientId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Recipient user identifier.",
+            "example": 201
+          },
+          "title": {
+            "type": "string",
+            "description": "Notification title.",
+            "example": "Appointment Reminder"
+          },
+          "message": {
+            "type": "string",
+            "description": "Notification message body.",
+            "example": "Your appointment is scheduled for tomorrow at 10:30 AM."
+          }
+        },
+        "required": [
+          "recipientUserType",
+          "recipientId",
+          "title",
+          "message"
+        ]
+      },
+      "NotificationResponse": {
+        "type": "object",
+        "description": "Notification response for the recipient inbox.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Notification identifier.",
+            "example": 1101
+          },
+          "title": {
+            "type": "string",
+            "description": "Notification title.",
+            "example": "Appointment Reminder"
+          },
+          "message": {
+            "type": "string",
+            "description": "Notification message body.",
+            "example": "Your appointment is scheduled for tomorrow at 10:30 AM."
+          },
+          "isRead": {
+            "type": "boolean",
+            "description": "Whether the notification has been read.",
+            "example": false
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when the notification was created.",
+            "example": "2026-06-27T11:30:00Z"
+          }
+        }
+      },
+      "NotificationPagedResponse": {
+        "type": "object",
+        "description": "Paginated list of notifications.",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/NotificationResponse" }
+          },
+          "page": { "type": "integer", "example": 0 },
+          "size": { "type": "integer", "example": 20 },
+          "totalElements": { "type": "integer", "format": "int64", "example": 42 },
+          "totalPages": { "type": "integer", "example": 3 }
+        }
+      },
+      "NotificationSentResponse": {
+        "type": "object",
+        "description": "Response after a notification is created.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Notification identifier.",
+            "example": 1101
+          },
+          "recipientUserType": {
+            "type": "string",
+            "description": "Recipient role or user type.",
+            "example": "PATIENT"
+          },
+          "recipientId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Recipient user identifier.",
+            "example": 201
+          },
+          "title": {
+            "type": "string",
+            "description": "Notification title.",
+            "example": "Appointment Reminder"
+          },
+          "isRead": {
+            "type": "boolean",
+            "description": "Whether the notification has been read.",
+            "example": false
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when the notification was created.",
+            "example": "2026-06-27T11:30:00Z"
+          }
+        }
+      },
+      "MarkReadResponse": {
+        "type": "object",
+        "description": "Response confirming a notification read-state update.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Notification identifier.",
+            "example": 1101
+          },
+          "isRead": {
+            "type": "boolean",
+            "description": "Updated read status.",
+            "example": true
+          }
+        }
+      },
+      "UnreadCountResponse": {
+        "type": "object",
+        "description": "Response containing the count of unread notifications for the caller.",
+        "properties": {
+          "unreadCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Number of unread notifications.",
+            "example": 5
+          }
+        }
+      }
     }
-  ]
+  }
 }

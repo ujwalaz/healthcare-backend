@@ -35,7 +35,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
 
     boolean existsByDoctorIdAndAppointmentDateAndStartTime(Long doctorId, Date date, Time startTime);
 
-    @Query(value = "SELECT a.id AS id, p.name AS patientName, d.name AS doctorName, " +
+    @Query(value = "SELECT a.id AS id, p.name AS patientName, p.dob AS patientDob, d.name AS doctorName, " +
            "a.appointmentDate AS appointmentDate, a.startTime AS startTime, a.endTime AS endTime, " +
            "a.status AS status, a.isOffline AS isOffline " +
            "FROM Appointment a JOIN Patient p ON p.id = a.patientId JOIN Doctor d ON d.id = a.doctorId WHERE " +
@@ -62,6 +62,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     interface AppointmentSummaryProjection {
         Long getId();
         String getPatientName();
+        Date getPatientDob();
         String getDoctorName();
         Date getAppointmentDate();
         Time getStartTime();

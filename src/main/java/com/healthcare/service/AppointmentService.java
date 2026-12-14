@@ -5,10 +5,13 @@ import com.healthcare.constants.MessageCode;
 import com.healthcare.entity.*;
 import com.healthcare.event.AppointmentEvent;
 import com.healthcare.exception.AppDeniedException;
+import com.healthcare.exception.BadRequestException;
 import com.healthcare.exception.ConflictException;
 import com.healthcare.exception.ResourceNotFoundException;
 import com.healthcare.repository.*;
 import com.healthcare.security.JwtClaims;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -24,6 +27,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
+import java.time.Period;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -47,6 +51,7 @@ public class AppointmentService {
     private final PatientMedicalRecordRepository patientMedicalRecordRepository;
     private final DoctorPmrAccessLogRepository doctorPmrAccessLogRepository;
     private final ApplicationEventPublisher eventPublisher;
+    private final EntityManager entityManager;
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd MMM yyyy");
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm");
@@ -179,6 +184,9 @@ public class AppointmentService {
 
         Patient patient = patientRepository.findById(patientId)
                 .orElseThrow(() -> new ResourceNotFoundException(MessageCode.PATIENT_NOT_FOUND));
+        if (Boolean.TRUE.equals(req.getIsOffline())) {
+            ensureOfflinePatientDob(patient, req.getPatientDob(), req.getAppointmentDate());
+        }
         Doctor doctor = doctorRepository.findById(req.getDoctorId())
                 .orElseThrow(() -> new ResourceNotFoundException(MessageCode.DOCTOR_NOT_FOUND));
         Hospital hospital = hospitalRepository.findById(req.getHospitalId())
@@ -303,6 +311,28 @@ public class AppointmentService {
                 });
     }
 
+    private void ensureOfflinePatientDob(Patient patient, LocalDate suppliedDob, LocalDate appointmentDate) {
+        if (patient.getDob() == null && suppliedDob != null) {
+            // Refresh under a row lock before filling an empty DOB to avoid overwriting a concurrent update.
+            entityManager.refresh(patient, LockModeType.PESSIMISTIC_WRITE);
+        }
+        LocalDate savedDob = patient.getDob() == null ? null : patient.getDob().toLocalDate();
+        if (savedDob != null && suppliedDob != null && !savedDob.equals(suppliedDob)) {
+            throw new ConflictException(MessageCode.VALIDATION_FAILED,
+                    "patientDob does not match the patient profile. Correct the profile before booking.");
+        }
+        LocalDate dob = savedDob != null ? savedDob : suppliedDob;
+        if (dob == null) {
+            throw new BadRequestException(MessageCode.VALIDATION_FAILED,
+                    "patientDob is required for offline booking when the patient has no date of birth.");
+        }
+        if (dob.isAfter(LocalDate.now()) || dob.isAfter(appointmentDate)) {
+            throw new BadRequestException(MessageCode.VALIDATION_FAILED,
+                    "patientDob cannot be after today or the appointment date.");
+        }
+        if (savedDob == null) patient.setDob(Date.valueOf(dob));
+    }
+
     @Transactional(readOnly = true)
     public PagedResponse<AppointmentSummaryResponse> getAppointments(
             String status, LocalDate date, Pageable pageable, JwtClaims caller) {
@@ -323,6 +353,7 @@ public class AppointmentService {
                 .startTime(a.getStartTime().toLocalTime())
                 .endTime(a.getEndTime().toLocalTime())
                 .status(a.getStatus())
+                .patientAge(offlinePatientAge(a.getIsOffline(), a.getPatientDob(), a.getAppointmentDate()))
                 .isOffline(a.getIsOffline()));
 
         return PagedResponse.from(responsePage);
@@ -468,11 +499,20 @@ public class AppointmentService {
                 .endTime(a.getEndTime().toLocalTime())
                 .status(a.getStatus())
                 .isOffline(a.getIsOffline())
+                .patientAge(offlinePatientAge(a.getIsOffline(), patient == null ? null : patient.getDob(),
+                        a.getAppointmentDate()))
                 .notes(a.getNotes())
                 .bookedByRole(a.getBookedByRole())
                 .createdAt(toOffsetDateTime(a.getCreatedAt()));
     }
 
+
+    private Integer offlinePatientAge(Boolean offline, Date dob, Date appointmentDate) {
+        if (!Boolean.TRUE.equals(offline) || dob == null) return null;
+        LocalDate birthDate = dob.toLocalDate();
+        LocalDate visitDate = appointmentDate.toLocalDate();
+        return birthDate.isAfter(visitDate) ? null : Period.between(birthDate, visitDate).getYears();
+    }
 
     private OffsetDateTime toOffsetDateTime(LocalDateTime value) {
         return value != null ? value.atZone(ZoneId.systemDefault()).toOffsetDateTime() : null;

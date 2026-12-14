@@ -27,6 +27,9 @@ public class PatientRelationship extends UpdatedAtEntity {
     @Column(name = "relationship_type", nullable = false)
     private String relationshipType;
 
+    @Column(name = "contact_mobile_number", length = 10)
+    private String contactMobileNumber;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

@@ -259,6 +259,11 @@ The schema is initialised by `db/migration/V1__init_schema.sql`.
 To add schema changes, create `V2__description.sql`, `V3__description.sql`, etc.  
 **Never modify `V1__init_schema.sql`.**
 
+For family contact numbers and the `GUARDIAN` relationship, apply
+`src/main/resources/db/manual/patient_relationship_contact_guardian.sql` after
+`patient_relationship.sql`. Family contact numbers are separate from login
+numbers. Existing `OTHER` relationships remain readable.
+
 ## Fast2SMS OTP
 
 Apply `src/main/resources/db/manual/fast2sms_otp.sql` after the existing password-reset and patient-account migrations. Set `FAST2SMS_API_KEY` and `FAST2SMS_OTP_TEMPLATE_ID` in the backend environment. If either variable is missing, the OTP endpoints return HTTP 503.
