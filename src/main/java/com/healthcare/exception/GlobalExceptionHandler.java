@@ -119,8 +119,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<ApiResponse<Void>> handleResponseStatus(ResponseStatusException ex) {
-        MessageCode code = ex.getStatusCode().value() == 429
-                ? MessageCode.AUTH_RATE_LIMITED : MessageCode.AUTH_OTP_UNAVAILABLE;
+        MessageCode code;
+        if (ex instanceof AuthRequestBusyException) {
+            code = MessageCode.AUTH_REQUEST_BUSY;
+        } else {
+            code = ex.getStatusCode().value() == 429 ? MessageCode.AUTH_RATE_LIMITED : MessageCode.AUTH_OTP_UNAVAILABLE;
+        }
         return ResponseEntity.status(ex.getStatusCode()).body(ApiResponse.error(code, ex.getReason()));
     }
 

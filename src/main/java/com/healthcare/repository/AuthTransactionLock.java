@@ -1,13 +1,14 @@
 package com.healthcare.repository;
 
+import com.healthcare.exception.AuthRequestBusyException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
-import org.springframework.web.server.ResponseStatusException;
 
 @Component
 @RequiredArgsConstructor
+@Slf4j
 public class AuthTransactionLock {
     private final JdbcTemplate jdbc;
 
@@ -19,7 +20,8 @@ public class AuthTransactionLock {
                 SELECT @result;
                 """, Integer.class, "healthcare:auth:" + resource);
         if (result == null || result < 0) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Authentication request is busy");
+            log.error("SQL Server authentication transaction lock failed with result={}", result);
+            throw new AuthRequestBusyException();
         }
     }
 }

@@ -30,6 +30,7 @@ public enum MessageCode {
     AUTH_SECURITY_QUESTION_INVALID("AUTH_SECURITY_QUESTION_INVALID",
             "securityQuestionId must identify an active security question."),
     AUTH_RATE_LIMITED("AUTH_RATE_LIMITED", "Too many authentication requests"),
+    AUTH_REQUEST_BUSY("AUTH_REQUEST_BUSY", "Authentication request is busy. Please retry shortly."),
     AUTH_OTP_UNAVAILABLE("AUTH_OTP_UNAVAILABLE", "SMS verification is temporarily unavailable"),
     AUTH_RESET_QUESTIONS_FETCHED("AUTH_RESET_QUESTIONS_FETCHED", "Password reset questions fetched successfully"),
     AUTH_RESET_TOKEN_ISSUED("AUTH_RESET_TOKEN_ISSUED", "Password reset verification successful"),
