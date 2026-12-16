@@ -60,13 +60,13 @@ public class AuthService {
     @Transactional
     public AuthResponse registerPatient(PatientRegisterRequest request) {
         String mobile = OtpService.normalizeMobile(request.getMobileNumber());
-        authLock.acquire("otp:" + mobile);
-        if (!otpState.consumeRegistration(mobile, hashToken(request.getVerificationToken()), LocalDateTime.now())) {
-            throw new BadRequestException(MessageCode.AUTH_OTP_INVALID);
+        if (!StringUtils.hasText(request.getSecurityAnswer())) {
+            throw new BadRequestException(MessageCode.VALIDATION_FAILED, "securityAnswer is required.");
         }
+        authLock.acquire("otp:" + mobile);
         SecurityQuestion securityQuestion = securityQuestionRepository.findById(request.getSecurityQuestionId())
                 .filter(question -> Boolean.TRUE.equals(question.getIsActive()))
-                .orElseThrow(() -> new BadRequestException(MessageCode.AUTH_RESET_INVALID));
+                .orElseThrow(() -> new BadRequestException(MessageCode.AUTH_SECURITY_QUESTION_INVALID));
 
         Patient patient = patientRepository.findByMobileNumber(mobile).orElse(null);
         if (patient != null && Boolean.TRUE.equals(patient.getIsRegistered())) {
@@ -75,13 +75,20 @@ public class AuthService {
         if (patient != null && Boolean.TRUE.equals(patient.getIsDeleted())) {
             throw new ConflictException(MessageCode.PATIENT_MOBILE_EXISTS);
         }
+        String verificationToken = request.getVerificationToken();
+        if (patient != null && verificationToken == null) {
+            throw new BadRequestException(MessageCode.AUTH_VERIFICATION_TOKEN_REQUIRED);
+        }
+        if (verificationToken != null
+                && !otpState.consumeRegistration(mobile, hashToken(verificationToken), LocalDateTime.now())) {
+            throw new BadRequestException(MessageCode.AUTH_VERIFICATION_TOKEN_INVALID);
+        }
         if (patient != null && (!patient.getName().strip().replaceAll("\\s+", " ")
                 .equalsIgnoreCase(request.getName().strip().replaceAll("\\s+", " "))
                 || (patient.getDob() != null && !patient.getDob().toLocalDate().equals(request.getDob()))
                 || (patient.getGender() != null && !"OTHER".equals(patient.getGender())
                     && !patient.getGender().equalsIgnoreCase(request.getGender())))) {
-            throw new ConflictException(MessageCode.PATIENT_MOBILE_EXISTS,
-                    "Guest profile details require review. Contact support to complete registration.");
+            throw new ConflictException(MessageCode.PATIENT_GUEST_PROFILE_MISMATCH);
         }
         if (patient == null) {
             patient = Patient.builder()

@@ -269,6 +269,6 @@ numbers. Existing `OTHER` relationships remain readable.
 Apply `src/main/resources/db/manual/fast2sms_otp.sql` after the existing password-reset and patient-account migrations. Set `FAST2SMS_API_KEY` and `FAST2SMS_OTP_TEMPLATE_ID` in the backend environment. If either variable is missing, the OTP endpoints return HTTP 503.
 
 - Set `APP_OTP_EXPIRY_MINUTES` and `APP_OTP_RESEND_SECONDS` to override the defaults of 5 minutes and 60 seconds.
-- Verify a `REGISTRATION` OTP to obtain the required registration `verificationToken`. Use the same mobile number for OTP verification and registration.
+- A new patient profile can be registered without `verificationToken`. To claim an existing guest profile, verify a `REGISTRATION` OTP and submit the resulting token with the same mobile number.
 - Verify a `PASSWORD_RESET` OTP with the account role, or use the existing security-question endpoint. Both issue a `resetToken` for `POST /api/auth/password-reset/complete`.
 - OTP limits use the servlet request's remote address. Deployments behind a reverse proxy should configure trusted proxy handling so the backend sees the client address.

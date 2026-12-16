@@ -142,7 +142,7 @@
             ],
             "body": {
               "mode": "raw",
-            "raw": "{\n  \"name\": \"Ujjwala Zope\",\n  \"gender\": \"FEMALE\",\n  \"dob\": \"1995-01-01\",\n  \"mobileNumber\": \"{{otpMobileNumber}}\",\n  \"email\": \"ujjwala@example.com\",\n  \"password\": \"Secret@123\",\n  \"verificationToken\": \"{{verificationToken}}\",\n  \"securityQuestionId\": 1,\n  \"securityAnswer\": \"St. Mary's School\",\n  \"address\": \"12 MG Road, Bangalore\",\n  \"emergencyContactNumber\": \"9876500000\",\n  \"bloodGroup\": \"B-\",\n  \"permanentIllness\": \"High BP\"\n}",
+            "raw": "{\n  \"name\": \"Ujjwala Zope\",\n  \"gender\": \"FEMALE\",\n  \"dob\": \"1995-01-01\",\n  \"mobileNumber\": \"{{otpMobileNumber}}\",\n  \"email\": \"ujjwala@example.com\",\n  \"password\": \"Secret@123\",\n  \"securityQuestionId\": 1,\n  \"securityAnswer\": \"St. Mary's School\",\n  \"address\": \"12 MG Road, Bangalore\",\n  \"emergencyContactNumber\": \"9876500000\",\n  \"bloodGroup\": \"B-\",\n  \"permanentIllness\": \"High BP\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

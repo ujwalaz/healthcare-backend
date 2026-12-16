@@ -26,7 +26,9 @@
                 "schema": { "$ref": "#/components/schemas/AuthResponse" }
               }
             }
-          }
+          },
+          "400": { "description": "Malformed JSON, invalid fields or security question, or a missing or invalid guest-profile verification token. See the response code and message for details." },
+          "409": { "description": "Mobile number already registered or guest profile details require review." }
         }
       }
     },
@@ -1120,7 +1122,7 @@
           "verificationToken": {
             "type": "string",
             "pattern": "^[0-9a-f]{64}$",
-            "description": "Single-use token from registration OTP verification for this mobile number."
+            "description": "Single-use token from OTP verification for this mobile number. Optional for a new patient profile and required to claim an existing guest profile."
           },
           "name": {
             "type": "string",
@@ -1198,8 +1200,7 @@
           "mobileNumber",
           "password",
           "securityQuestionId",
-          "securityAnswer",
-          "verificationToken"
+          "securityAnswer"
         ]
       },
       "AppointmentRequest": {

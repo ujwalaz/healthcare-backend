@@ -1,5 +1,8 @@
 package com.healthcare.exception;
 
+import com.fasterxml.jackson.core.JsonParseException;
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.healthcare.constants.MessageCode;
 import com.healthcare.dto.ApiResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -13,6 +16,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.server.ResponseStatusException;
+import java.time.LocalDate;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -60,11 +64,29 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiResponse<Void>> handleValidation(MethodArgumentNotValidException ex) {
         String errors = ex.getBindingResult().getFieldErrors().stream()
-                .map(FieldError::getDefaultMessage)
+                .map(this::fieldValidationMessage)
+                .distinct()
                 .collect(Collectors.joining("; "));
-        log.warn("Validation failed: {}", errors);
+        log.warn("Request validation failed");
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(ApiResponse.error(MessageCode.VALIDATION_FAILED, errors));
+                .body(ApiResponse.error(MessageCode.VALIDATION_FAILED,
+                        errors.isBlank() ? "Request validation failed." : errors));
+    }
+
+    private String fieldValidationMessage(FieldError error) {
+        String field = error.getField();
+        String code = error.getCode();
+        if ("NotNull".equals(code) || "NotBlank".equals(code) || "NotEmpty".equals(code)) {
+            return field + " is required";
+        }
+        if ("verificationToken".equals(field) && "Pattern".equals(code)) {
+            return "verificationToken must be the 64-character token returned by OTP verification. Omit it for a new patient profile.";
+        }
+        if ("mobileNumber".equals(field) && "Pattern".equals(code)) {
+            return "mobileNumber has an invalid format. Enter a valid mobile number";
+        }
+        String detail = error.getDefaultMessage();
+        return detail == null || detail.isBlank() ? field + " is invalid" : field + " " + detail;
     }
 
     @ExceptionHandler(AccessDeniedException.class)
@@ -103,7 +125,25 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ApiResponse<Void>> handleUnreadableBody() {
-        return ResponseEntity.badRequest().body(ApiResponse.error(MessageCode.VALIDATION_FAILED, "Invalid request body"));
+    public ResponseEntity<ApiResponse<Void>> handleUnreadableBody(HttpMessageNotReadableException ex) {
+        String message = "A JSON request body is required.";
+        if (ex.getCause() instanceof JsonParseException) {
+            message = "Malformed JSON. Check the syntax and remove any comments.";
+        } else if (ex.getCause() instanceof JsonMappingException mapping) {
+            String field = mapping.getPath().stream()
+                    .map(JsonMappingException.Reference::getFieldName)
+                    .filter(name -> name != null && name.matches("[A-Za-z][A-Za-z0-9_]{0,63}"))
+                    .collect(Collectors.joining("."));
+            if (field.isEmpty()) {
+                message = "The request body does not match the expected JSON format.";
+            } else if (mapping instanceof InvalidFormatException invalid && invalid.getTargetType() == LocalDate.class) {
+                message = field + " must be a valid date in YYYY-MM-DD format.";
+            } else {
+                message = field + " has an invalid value or type.";
+            }
+        } else if (ex.getCause() != null) {
+            message = "The request body could not be read as JSON.";
+        }
+        return ResponseEntity.badRequest().body(ApiResponse.error(MessageCode.VALIDATION_FAILED, message));
     }
 }
