@@ -21,6 +21,7 @@ import com.healthcare.security.JwtUtil;
 import com.healthcare.security.TokenBlacklistService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -28,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.sql.Date;
+import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.nio.charset.StandardCharsets;
@@ -63,7 +65,10 @@ public class AuthService {
         if (!StringUtils.hasText(request.getSecurityAnswer())) {
             throw new BadRequestException(MessageCode.VALIDATION_FAILED, "securityAnswer is required.");
         }
-        authLock.acquire("otp:" + mobile);
+        String verificationToken = request.getVerificationToken();
+        if (verificationToken != null) {
+            authLock.acquire("otp:" + mobile);
+        }
         SecurityQuestion securityQuestion = securityQuestionRepository.findById(request.getSecurityQuestionId())
                 .filter(question -> Boolean.TRUE.equals(question.getIsActive()))
                 .orElseThrow(() -> new BadRequestException(MessageCode.AUTH_SECURITY_QUESTION_INVALID));
@@ -75,7 +80,6 @@ public class AuthService {
         if (patient != null && Boolean.TRUE.equals(patient.getIsDeleted())) {
             throw new ConflictException(MessageCode.PATIENT_MOBILE_EXISTS);
         }
-        String verificationToken = request.getVerificationToken();
         if (patient != null && verificationToken == null) {
             throw new BadRequestException(MessageCode.AUTH_VERIFICATION_TOKEN_REQUIRED);
         }
@@ -112,7 +116,14 @@ public class AuthService {
         patient.setBloodGroup(request.getBloodGroup() != null ? request.getBloodGroup().getValue() : null);
         patient.setPermanentIllness(request.getPermanentIllness());
 
-        patient = patientRepository.save(patient);
+        try {
+            patient = patientRepository.saveAndFlush(patient);
+        } catch (DataIntegrityViolationException ex) {
+            if (isDuplicatePatientMobile(ex)) {
+                throw new ConflictException(MessageCode.PATIENT_MOBILE_EXISTS);
+            }
+            throw ex;
+        }
         log.info("Registered new patient with id={}", patient.getId());
 
         String token = jwtUtil.generateToken(patient.getId(), "PATIENT", null, patient.getPasswordVersion());
@@ -121,6 +132,18 @@ public class AuthService {
                 .id(patient.getId())
                 .name(patient.getName())
                 .role(AuthResponse.RoleEnum.PATIENT);
+    }
+
+    private boolean isDuplicatePatientMobile(DataIntegrityViolationException exception) {
+        for (Throwable cause = exception.getCause(); cause != null; cause = cause.getCause()) {
+            if (cause instanceof SQLException sql
+                    && (sql.getErrorCode() == 2601 || sql.getErrorCode() == 2627)
+                    && sql.getMessage() != null
+                    && sql.getMessage().toLowerCase(Locale.ROOT).contains("'uq_patients_mobile")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
