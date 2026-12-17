@@ -793,7 +793,7 @@
         "tags": ["Documents"],
         "operationId": "uploadDocument",
         "summary": "Upload a document",
-        "description": "PATIENT may upload PREVIOUS_RECORD type only (for themselves). ADMIN may upload any type for their hospital.",
+        "description": "PATIENT may upload their own PREVIOUS_RECORD. DOCTOR may upload within the appointment access window. ADMIN has upload-only document access for their hospital.",
         "requestBody": {
           "required": true,
           "content": {
@@ -829,7 +829,7 @@
         "tags": ["Documents"],
         "operationId": "getPatientDocuments",
         "summary": "List documents for a patient",
-        "description": "PATIENT sees own visible documents. ADMIN sees all for their hospital. DOCTOR sees patient-uploaded documents within the appointment time window.",
+        "description": "PATIENT can list their own visible documents. DOCTOR can list documents within the appointment access window. ADMIN receives 403.",
         "parameters": [
           { "name": "patientId", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } },
           { "name": "documentType", "in": "query", "schema": { "type": "string" } },
@@ -854,6 +854,7 @@
         "tags": ["Documents"],
         "operationId": "getDocumentDownloadUrl",
         "summary": "Get a SAS download URL for a document",
+        "description": "Available to an authorized patient or doctor. ADMIN receives 403.",
         "parameters": [
           { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } }
         ],
@@ -874,7 +875,7 @@
         "tags": ["Documents"],
         "operationId": "deleteDocument",
         "summary": "Delete a document",
-        "description": "PATIENT may delete their own document. ADMIN may delete documents in their hospital. The Azure Blob file is permanently deleted and the database metadata is soft-deleted for audit history.",
+        "description": "Only PATIENT may delete their own documents. The Azure Blob file is deleted and the database metadata is soft-deleted for audit history.",
         "parameters": [
           { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "format": "int64" } }
         ],

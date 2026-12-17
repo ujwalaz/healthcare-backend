@@ -199,10 +199,10 @@ Login/register responses return `AuthResponse` `{ token, id, name, role, hospita
 
 | Method | Path | Role | Notes |
 |---|---|---|---|
-| POST | `/upload` | PATIENT/ADMIN | Multipart: `file`, `patientId`, `hospitalId`, `appointmentId` (optional), `documentType` |
-| GET | `/patient/{patientId}` | PATIENT (own)/ADMIN | `documentType`, `appointmentId`, `page`, `size` |
-| GET | `/{id}/download` | PATIENT (own, visible)/ADMIN | Returns a time-limited Azure Blob SAS URL |
-| DELETE | `/{id}` | PATIENT (own)/ADMIN | — |
+| POST | `/upload` | PATIENT (own), DOCTOR (appointment window), ADMIN (own hospital) | Multipart: `file`, `patientId`, `hospitalId`, `appointmentId` (optional), `documentType` |
+| GET | `/patient/{patientId}` | PATIENT (own, visible), DOCTOR (appointment window) | `documentType`, `appointmentId`, `page`, `size` |
+| GET | `/{id}/download` | PATIENT (own, visible), DOCTOR (appointment window) | Returns a time-limited Azure Blob SAS URL |
+| DELETE | `/{id}` | PATIENT (own) | — |
 
 ### Notifications (`/api/notifications`)
 
@@ -225,8 +225,8 @@ Login/register responses return `AuthResponse` `{ token, id, name, role, hospita
 | Cancel appointments | ✅ (own) | ❌ | ✅ |
 | PMR read | ✅ (own) | ✅ (appointment window only) | ❌ |
 | PMR write | ❌ | ✅ (appointment window only) | ❌ |
-| Upload documents | ✅ (PREVIOUS_RECORD type only) | ❌ | ✅ |
-| Download documents | ✅ (own, visible) | ❌ | ✅ |
+| Upload documents | ✅ (PREVIOUS_RECORD type only) | ✅ (appointment window) | ✅ (own hospital) |
+| Download documents | ✅ (own, visible) | ✅ (appointment window) | ❌ |
 
 ---
 

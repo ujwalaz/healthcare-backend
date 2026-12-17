@@ -1424,7 +1424,7 @@
                 }
               ]
             },
-            "description": "PATIENT sees own visible documents. ADMIN sees all for their hospital. DOCTOR sees patient-uploaded documents within the appointment time window."
+            "description": "PATIENT can list their own visible documents. DOCTOR can list documents within the appointment access window. ADMIN receives 403."
           },
           "response": []
         },

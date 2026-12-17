@@ -23,17 +23,6 @@ public interface DocumentRepository extends JpaRepository<Document, Long> {
             @Param("appointmentId") Long appointmentId,
             Pageable pageable);
 
-    @Query("SELECT d FROM Document d WHERE d.hospitalId = :hospitalId AND d.isDeleted = false " +
-           "AND (:documentType IS NULL OR d.documentType = :documentType) " +
-           "AND (:patientId IS NULL OR d.patientId = :patientId) " +
-           "AND (:appointmentId IS NULL OR d.appointmentId = :appointmentId)")
-    Page<Document> findByHospitalWithFilters(
-            @Param("hospitalId") Long hospitalId,
-            @Param("patientId") Long patientId,
-            @Param("documentType") String documentType,
-            @Param("appointmentId") Long appointmentId,
-            Pageable pageable);
-
     @Query("SELECT d FROM Document d WHERE d.patientId = :patientId AND d.isDeleted = false AND d.uploadedByRole = 'PATIENT' " +
            "AND (:documentType IS NULL OR d.documentType = :documentType)")
     Page<Document> findPatientUploadedByPatient(

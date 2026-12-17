@@ -201,6 +201,7 @@ public class DocumentService {
     public PagedResponse<DocumentSummaryResponse> getDocuments(Long patientId, String documentType,
                                                                 Long appointmentId, Pageable pageable,
                                                                 JwtClaims caller) {
+        denyAdminDocumentAccess(caller);
         Page<Document> page;
 
         if ("PATIENT".equals(caller.role())) {
@@ -209,9 +210,6 @@ public class DocumentService {
             }
             page = documentRepository.findVisibleByPatientWithFilters(
                     patientId, documentType, appointmentId, pageable);
-        } else if ("ADMIN".equals(caller.role())) {
-            page = documentRepository.findByHospitalWithFilters(
-                    caller.hospitalId(), patientId, documentType, appointmentId, pageable);
         } else if ("DOCTOR".equals(caller.role())) {
             verifyDoctorDocumentAccess(caller.userId(), patientId);
             page = documentRepository.findByPatientWithFilters(
@@ -225,6 +223,7 @@ public class DocumentService {
 
     @Transactional(readOnly = true)
     public DownloadUrlResponse getDownloadUrl(Long documentId, JwtClaims caller) {
+        denyAdminDocumentAccess(caller);
         Document document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new ResourceNotFoundException(MessageCode.DOCUMENT_NOT_FOUND));
         if (Boolean.TRUE.equals(document.getIsDeleted())) {
@@ -240,10 +239,6 @@ public class DocumentService {
                 !Boolean.TRUE.equals(document.getIsVisibleToPatient())) {
                 throw new AppDeniedException(MessageCode.DOCUMENT_ACCESS_DENIED);
             }
-        } else if ("ADMIN".equals(caller.role())) {
-            if (!document.getHospitalId().equals(caller.hospitalId())) {
-                throw new AppDeniedException(MessageCode.DOCUMENT_ACCESS_DENIED);
-            }
         } else if ("DOCTOR".equals(caller.role())) {
             verifyDoctorDocumentAccess(caller.userId(), document.getPatientId());
         } else {
@@ -255,21 +250,16 @@ public class DocumentService {
 
     @Transactional
     public void deleteDocument(Long documentId, JwtClaims caller) {
+        denyAdminDocumentAccess(caller);
+        if (!"PATIENT".equals(caller.role())) {
+            throw new AppDeniedException(MessageCode.AUTH_UNAUTHORIZED, "Only patients can delete their own documents");
+        }
         Document document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new ResourceNotFoundException(MessageCode.DOCUMENT_NOT_FOUND));
 
-        if ("PATIENT".equals(caller.role())) {
-            if (!document.getPatientId().equals(caller.userId())) {
-                throw new AppDeniedException(MessageCode.DOCUMENT_ACCESS_DENIED,
-                        "Patients can only delete their own documents");
-            }
-        } else if ("ADMIN".equals(caller.role())) {
-            if (!document.getHospitalId().equals(caller.hospitalId())) {
-                throw new AppDeniedException(MessageCode.DOCUMENT_ACCESS_DENIED);
-            }
-        } else {
-            throw new AppDeniedException(MessageCode.AUTH_UNAUTHORIZED,
-                    "Only PATIENT and ADMIN can delete documents");
+        if (!caller.userId().equals(document.getPatientId())) {
+            throw new AppDeniedException(MessageCode.DOCUMENT_ACCESS_DENIED,
+                    "Patients can only delete their own documents");
         }
 
         BlobContainerClient containerClient = blobServiceClient.getBlobContainerClient(containerName);
@@ -281,6 +271,12 @@ public class DocumentService {
         document.setDeletedAt(LocalDateTime.now());
         documentRepository.save(document);
         log.info("Document id={} soft-deleted in database and permanently deleted from blob storage", documentId);
+    }
+
+    private void denyAdminDocumentAccess(JwtClaims caller) {
+        if ("ADMIN".equals(caller.role())) {
+            throw new AppDeniedException(MessageCode.DOCUMENT_ACCESS_DENIED, "Admins can only upload documents");
+        }
     }
 
     private DocumentResponse toResponse(Document d) {
